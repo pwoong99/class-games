@@ -49,11 +49,22 @@
   .tag{font-size:13px;font-weight:700;color:#8a6f5c;background:#fbf1e4;border-radius:999px;padding:4px 11px}
   .go{margin-left:auto;font-family:'Jua';font-size:19px;color:#fff;background:var(--c);border-radius:999px;padding:7px 18px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
 
+  .fs{position:fixed;top:16px;right:16px;z-index:5;width:52px;height:52px;border-radius:16px;border:3px solid #f1dcc4;background:#fff;color:#a0663a;display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 4px 0 #f1dcc4;touch-action:manipulation}
+  .fs:active{transform:translateY(3px);box-shadow:0 1px 0 #f1dcc4}
+  .fs svg{width:26px;height:26px}
+  .fs .off{display:none}
+  .fs.on .on{display:none}
+  .fs.on .off{display:block}
+
   footer{margin-top:34px;font-size:13px;color:#a08670}
 </style>
 </head>
 <body>
   <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+  <button class="fs" id="fsBtn" title="전체 화면" aria-label="전체 화면">
+    <svg class="on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+    <svg class="off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>
+  </button>
   <header>
     <div class="badge"><i></i>수업 시간에 함께 하는 놀이</div>
     <h1><span>수</span><span>업</span><span>게</span><span>임</span><em>모음</em></h1>
@@ -96,5 +107,18 @@
   </div>
 
   <footer>만든이 푸르이든</footer>
+<script>
+  // 전체 화면 켜기·끄기 (지원하지 않는 브라우저에서는 버튼을 숨김)
+  (function () {
+    const b = document.getElementById('fsBtn'), d = document, el = d.documentElement;
+    const req = el.requestFullscreen || el.webkitRequestFullscreen;
+    if (!req) { b.style.display = 'none'; return; }
+    const isOn = () => !!(d.fullscreenElement || d.webkitFullscreenElement);
+    b.onclick = () => { if (isOn()) (d.exitFullscreen || d.webkitExitFullscreen).call(d); else req.call(el); };
+    ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => d.addEventListener(ev, () => {
+      b.classList.toggle('on', isOn()); b.title = isOn() ? '전체 화면 끄기' : '전체 화면';
+    }));
+  })();
+</script>
 </body>
 </html>
