@@ -4,48 +4,97 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>수업 게임 모음</title>
-<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Noto Sans KR',sans-serif;min-height:100vh;background:#0b1240;color:#fff;
-    background-image:radial-gradient(ellipse at 20% 10%,#1f3b9a 0%,transparent 55%),radial-gradient(ellipse at 85% 90%,#3a1d7a 0%,transparent 50%);
-    display:flex;flex-direction:column;align-items:center;padding:48px 20px}
-  h1{font-family:'Jua';font-weight:400;font-size:46px}
-  p.sub{color:#c8d3ff;margin-top:6px}
-  .list{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:18px;width:100%;max-width:960px;margin-top:34px}
-  a.game{display:block;text-decoration:none;color:#22264a;background:#fff;border-radius:22px;padding:22px 24px;box-shadow:0 8px 24px rgba(0,0,0,.35);transition:.2s}
+  body{font-family:'Noto Sans KR',sans-serif;min-height:100vh;color:#3b2f2a;
+    background-color:#fff8ee;
+    background-image:radial-gradient(#f3dcc0 1.4px,transparent 1.4px);
+    background-size:26px 26px;
+    display:flex;flex-direction:column;align-items:center;padding:34px 20px 24px;position:relative;overflow-x:hidden}
+  /* 뒤쪽 동글동글 장식 */
+  .blob{position:fixed;border-radius:50%;filter:blur(2px);opacity:.55;z-index:-1}
+  .b1{width:340px;height:340px;background:#ffd6e0;top:-120px;left:-110px}
+  .b2{width:280px;height:280px;background:#c9f0dc;bottom:-90px;right:-80px}
+  .b3{width:200px;height:200px;background:#d6e6ff;top:38%;right:-90px}
+  .b4{width:160px;height:160px;background:#fff0b3;bottom:12%;left:-60px}
+
+  header{text-align:center}
+  .badge{display:inline-flex;align-items:center;gap:8px;background:#fff;border:2px solid #f1dcc4;border-radius:999px;padding:5px 16px;font-size:14px;font-weight:700;color:#a0663a;box-shadow:0 3px 0 #f1dcc4}
+  .badge i{width:10px;height:10px;border-radius:50%;background:#ff8a5c;display:inline-block}
+  h1{font-family:'Jua';font-weight:400;font-size:58px;margin-top:12px;letter-spacing:1px;line-height:1.1}
+  h1 span{display:inline-block;animation:bob 3s ease-in-out infinite}
+  h1 span:nth-child(1){color:#ff7a59}
+  h1 span:nth-child(2){color:#ffb020;animation-delay:.15s}
+  h1 span:nth-child(3){color:#3cb878;animation-delay:.3s}
+  h1 span:nth-child(4){color:#3e8ef7;animation-delay:.45s}
+  h1 em{font-style:normal;color:#3b2f2a;margin-left:12px}
+  @keyframes bob{50%{transform:translateY(-5px)}}
+  p.sub{color:#8a6f5c;margin-top:8px;font-size:17px}
+
+  .list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;width:100%;max-width:1000px;margin-top:28px}
+  @media (max-width:760px){.list{grid-template-columns:1fr}}
+  a.game{--c:#7048e8;--soft:#efe9ff;display:flex;flex-direction:column;text-decoration:none;color:#3b2f2a;background:#fff;border-radius:28px;padding:12px;border:3px solid #fff;box-shadow:0 10px 0 var(--soft),0 14px 30px rgba(120,80,40,.12);transition:transform .2s,box-shadow .2s}
+  a.game:hover{transform:translateY(-4px) rotate(-.4deg)}
   a.game:active{transform:scale(.97)}
-  .subj{display:inline-block;font-size:14px;font-weight:700;color:#fff;background:#7048e8;border-radius:999px;padding:3px 12px}
-  .game h2{font-family:'Jua';font-weight:400;font-size:28px;margin-top:10px}
-  .game p{font-size:15px;color:#5c6080;margin-top:6px;line-height:1.5}
-  footer{margin-top:auto;padding-top:40px;font-size:13px;color:#9fb0ee}
+  .thumb{position:relative;border-radius:20px;overflow:hidden;aspect-ratio:16/10;background:var(--soft)}
+  .thumb img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+  a.game:hover .thumb img{transform:scale(1.05)}
+  .thumb .unit{position:absolute;left:12px;top:12px;font-family:'Jua';font-size:17px;color:#fff;background:var(--c);border:3px solid #fff;border-radius:999px;padding:3px 14px;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+  .thumb .num{position:absolute;right:12px;top:10px;width:46px;height:46px;border-radius:50%;background:#fff;color:var(--c);font-family:'Jua';font-size:26px;display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,.15)}
+  .body{padding:14px 10px 6px;display:flex;flex-direction:column;flex:1}
+  .body h2{font-family:'Jua';font-weight:400;font-size:30px;color:var(--c)}
+  .body p{font-size:15.5px;color:#6b5a4e;margin-top:6px;line-height:1.55;flex:1}
+  .meta{display:flex;align-items:center;gap:8px;margin-top:14px}
+  .tag{font-size:13px;font-weight:700;color:#8a6f5c;background:#fbf1e4;border-radius:999px;padding:4px 11px}
+  .go{margin-left:auto;font-family:'Jua';font-size:19px;color:#fff;background:var(--c);border-radius:999px;padding:7px 18px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+
+  footer{margin-top:34px;font-size:13px;color:#a08670}
 </style>
 </head>
 <body>
-  <h1>수업 게임 모음</h1>
-  <p class="sub">수업 시간에 함께 하는 놀이와 게임</p>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div><div class="blob b4"></div>
+  <header>
+    <div class="badge"><i></i>수업 시간에 함께 하는 놀이</div>
+    <h1><span>수</span><span>업</span><span>게</span><span>임</span><em>모음</em></h1>
+    <p class="sub">태블릿 한 대로 짝과 함께 해요</p>
+  </header>
+
   <div class="list">
-    <a class="game" href="./fraction-bigger/">
-      <span class="subj">수학 6-2 · 1. 분수의 나눗셈</span>
-      <h2>누가 더 클까?</h2>
-      <p>수 카드를 뽑아 분수의 나눗셈 식을 채우고, 계산한 결과가 더 큰 사람이 이기는 2인 놀이</p>
+    <a class="game" href="./fraction-bigger/" style="--c:#f0782d;--soft:#ffe8d6">
+      <div class="thumb"><img src="img/fraction-bigger.webp" alt=""><span class="unit">1. 분수의 나눗셈</span></div>
+      <div class="body">
+        <h2>누가 더 클까?</h2>
+        <p>수 카드를 뽑아 분수의 나눗셈 식을 채우고, 계산한 결과가 더 큰 사람이 이겨요.</p>
+        <div class="meta"><span class="tag">수학 6-2</span><span class="tag">2명</span><span class="go">놀러 가기 →</span></div>
+      </div>
     </a>
-    <a class="game" href="./decimal-bingo/">
-      <span class="subj">수학 6-2 · 3. 소수의 나눗셈</span>
-      <h2>나눗셈 빙고 놀이</h2>
-      <p>주사위로 말을 옮기며 소수의 나눗셈 몫을 구하고, 빙고판 한 줄을 먼저 완성하는 2인 놀이</p>
+    <a class="game" href="./decimal-bingo/" style="--c:#2f9e44;--soft:#dcf5e1">
+      <div class="thumb"><img src="img/decimal-bingo.webp" alt=""><span class="unit">3. 소수의 나눗셈</span></div>
+      <div class="body">
+        <h2>나눗셈 빙고 놀이</h2>
+        <p>주사위로 말을 옮기며 소수의 나눗셈 몫을 구하고, 빙고판 한 줄을 먼저 완성해요.</p>
+        <div class="meta"><span class="tag">수학 6-2</span><span class="tag">2명</span><span class="go">놀러 가기 →</span></div>
+      </div>
     </a>
-    <a class="game" href="./ratio-house/">
-      <span class="subj">수학 6-2 · 4. 비례식과 비례배분</span>
-      <h2>알록달록 우리 집</h2>
-      <p>주사위로 비를 만들고 수 카드를 비례배분해 50칸 집을 먼저 색칠하는 2인 놀이</p>
+    <a class="game" href="./ratio-house/" style="--c:#1c8ed6;--soft:#dbefff">
+      <div class="thumb"><img src="img/ratio-house.webp" alt=""><span class="unit">4. 비례식과 비례배분</span></div>
+      <div class="body">
+        <h2>알록달록 우리 집</h2>
+        <p>주사위로 비를 만들고 수 카드를 비례배분해서, 50칸 집을 먼저 색칠해요.</p>
+        <div class="meta"><span class="tag">수학 6-2</span><span class="tag">2명</span><span class="go">놀러 가기 →</span></div>
+      </div>
     </a>
-    <a class="game" href="./find-my-planet/">
-      <span class="subj">수학 6-2 · 5. 원의 둘레와 넓이</span>
-      <h2>내 행성을 찾아라!</h2>
-      <p>말을 튕겨 행성에 넣고, 원의 넓이·둘레·지름·반지름을 구해 행성을 색칠하는 2인 놀이</p>
+    <a class="game" href="./find-my-planet/" style="--c:#6a4fd8;--soft:#ebe5ff">
+      <div class="thumb"><img src="img/find-my-planet.webp" alt=""><span class="unit">5. 원의 둘레와 넓이</span></div>
+      <div class="body">
+        <h2>내 행성을 찾아라!</h2>
+        <p>말을 튕겨 행성에 넣고, 원의 넓이·둘레·지름·반지름을 구해 행성을 색칠해요.</p>
+        <div class="meta"><span class="tag">수학 6-2</span><span class="tag">2명</span><span class="go">놀러 가기 →</span></div>
+      </div>
     </a>
   </div>
+
   <footer>만든이 푸르이든</footer>
 </body>
 </html>
