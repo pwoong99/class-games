@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>알록달록 우리 집</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css?v=1.0">
+<style>
+  :root{--accent:#ffd43b;--accent-ink:#5a3b00;--ink:#2f7d32}
+  body{background:linear-gradient(180deg,#2d8ccf 0%,#64bdea 52%,#7fcf6c 52%,#46a84f 100%)}
+  .title{font-size:64px}
+  /* 게임판 */
+  .stage{display:flex;gap:12px;padding:4px 12px 12px;align-items:stretch}
+  .house{width:330px;flex-shrink:0;background:rgba(255,255,255,.95);color:#22264a;border-radius:22px;padding:12px 14px;display:flex;flex-direction:column;align-items:center;border:4px solid transparent;transition:.25s}
+  .house.turn{box-shadow:0 0 0 4px var(--accent),0 8px 24px rgba(0,0,0,.2)}
+  .house .hn{display:flex;align-items:center;gap:8px;font-weight:900;font-size:19px;width:100%}
+  .house .hn .dot{width:20px;height:20px;border-radius:50%}
+  .house .hn .cnt{margin-left:auto;font-family:'Jua';font-weight:400;font-size:22px}
+  .house .hn .cnt small{font-size:14px;color:#6b7099}
+  .hgrid{display:grid;grid-template-columns:repeat(10,29px);grid-template-rows:repeat(8,29px);gap:0;margin:12px 0 6px;position:relative}
+  .hgrid .cell{border:2px solid #7b68c8;margin:-1px;background:#fff;transition:background .3s}
+  .hgrid .cell.new{animation:pop .45s}
+  @keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.15)}100%{transform:scale(1)}}
+  .rec{width:100%;border-collapse:collapse;font-size:15px;margin-top:6px}
+  .rec th{background:#eef7ea;color:#2f7d32;font-weight:700;padding:4px}
+  .rec td{border-top:1px solid #e3e6f0;padding:4px;text-align:center}
+  .rec td.x{color:#e5484d;font-weight:900}
+  .rec-wrap{width:100%;flex:1;min-height:0;overflow:auto}
+  .center{flex:1;min-width:0;background:rgba(255,255,255,.95);color:#22264a;border-radius:22px;padding:14px 16px;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .who{font-family:'Jua';font-size:26px}
+  .dicebox{display:flex;gap:18px;margin:12px 0 6px}
+  .ratio{font-family:'Jua';font-size:46px;color:#2f7d32;line-height:1.1}
+  .ratio span{color:#9aa0c0;margin:0 8px}
+  .ask{font-size:18px;font-weight:700;margin:6px 0 10px;line-height:1.5}
+  .cards{display:grid;grid-template-columns:repeat(4,72px);gap:10px;justify-content:center}
+  .ncard{height:88px;border-radius:14px;background:linear-gradient(160deg,#fff8db,#ffe8a3);border:3px solid #f0c419;font-family:'Jua';font-size:34px;color:#5a3b00;box-shadow:0 4px 0 #d9a800}
+  .ncard:active{transform:translateY(3px);box-shadow:0 1px 0 #d9a800}
+  .none-btn{margin-top:14px;background:#eef0f8;color:#22264a;font-weight:700;font-size:16px;padding:10px 18px;border-radius:999px}
+  .split{font-size:21px;font-weight:700;line-height:1.6}
+  .split b{font-family:'Jua';font-weight:400;font-size:30px;color:#2f7d32}
+  .fields{display:flex;align-items:center;gap:10px;justify-content:center;margin:10px 0 12px;font-size:20px;font-weight:700}
+  .field{width:100px;height:62px;border-radius:14px;border:3px solid #cfd3e6;font-size:32px;font-weight:900;display:flex;align-items:center;justify-content:center;background:#fff}
+  .field.focus{border-color:#2fae60;box-shadow:0 0 0 3px rgba(47,174,96,.25)}
+  .field .sw{width:14px;height:14px;border-radius:4px;margin-right:6px}
+  .kp{width:270px}
+  .ok-btn{margin-top:10px;width:270px;font-family:'Jua';font-size:24px;padding:10px;border-radius:16px;background:#2fae60;color:#fff;box-shadow:0 4px 0 #1f7a42}
+  .ok-btn:disabled{opacity:.4}
+  .hint-btn{margin-top:8px;background:#eef7ea;color:#2f7d32;font-weight:700;font-size:14px;padding:6px 14px;border-radius:999px}
+  .hint-box{display:none;margin-top:6px;background:#f6fbf3;border-radius:12px;padding:8px 12px;font-size:15px;line-height:1.6}
+  .hint-box.on{display:block}
+  .res{font-size:19px;line-height:1.7;margin-top:6px}
+  .res .big{font-family:'Jua';font-size:40px}
+  .res .sol{background:#f6fbf3;border-radius:14px;padding:10px 14px;margin-top:8px;font-size:18px}
+  .go{margin-top:16px}
+</style>
+</head>
+<body>
+<canvas class="stars" id="stars"></canvas>
+
+<section class="screen on" id="start">
+  <a class="homelink" href="../">← 수업 게임 모음</a>
+  <div class="title">알록달록 <b>우리 집</b></div>
+  <div class="subtitle">6학년 2학기 수학 · 4. 비례식과 비례배분 · 수학 놀이에 풍덩</div>
+  <div class="players">
+    <div class="card pbox"><h3>첫 번째 친구</h3><input id="n0" maxlength="8" placeholder="이름" value="친구 1"><div class="chips" id="c0"></div></div>
+    <div class="card pbox"><h3>두 번째 친구</h3><input id="n1" maxlength="8" placeholder="이름" value="친구 2"><div class="chips" id="c1"></div></div>
+  </div>
+  <div class="opts">
+    <div class="card"><h4>수 카드</h4><div class="seg" id="cardSeg"><button data-v="8" class="sel">8장 무작위로 보기</button><button data-v="all">모든 카드 보기</button></div></div>
+    <div class="card"><h4>비례배분 방법 도움말</h4><div class="seg" id="hintSeg"><button data-v="1" class="sel">볼 수 있게</button><button data-v="0">숨기기</button></div></div>
+  </div>
+  <div class="btnrow">
+    <button class="btn ghost" onclick="openM('rulesModal')">놀이 방법</button>
+    <button class="btn" onclick="startGame()">게임 시작</button>
+  </div>
+  <button class="credit" onclick="openLog()">만든이 푸르이든 · <span class="ver"></span></button>
+</section>
+
+<section class="screen" id="game">
+  <div class="stage" id="stage">
+    <div class="house" id="h0"></div>
+    <div class="center" id="center"></div>
+    <div class="house" id="h1"></div>
+  </div>
+</section>
+
+<div class="modal" id="rulesModal" onclick="if(event.target===this)closeM('rulesModal')">
+  <div class="mbox rules">
+    <button class="close-x" onclick="closeM('rulesModal')">×</button>
+    <h2>놀이 방법</h2>
+    <ol>
+      <li>게임을 시작하면 먼저 할 사람이 무작위로 정해져요. 한 사람에 집이 하나씩 있어요(50칸).</li>
+      <li>내 차례가 되면 주사위 2개를 굴려요. 나온 두 수로 비를 만들어요. (예: 2와 3 → 2 : 3)</li>
+      <li>그 비로 비례배분을 할 수 있는 수 카드를 골라요. 비례배분한 두 값이 <b>자연수</b>가 되어야 해요.</li>
+      <li>고른 수를 비례배분한 두 값을 써요. 맞으면 그 값만큼 내 집 칸이 서로 다른 두 색으로 칠해져요.</li>
+      <li>알맞은 카드가 없으면 [알맞은 카드가 없어요]를 눌러요. 비례배분이 안 되는 카드를 고르거나 값을 틀리면 이번 차례는 ×예요.</li>
+      <li>번갈아 가며 하고, 먼저 50칸을 다 칠해 집을 완성한 사람이 이겨요.</li>
+    </ol>
+    <p class="note">예) 수 카드 20을 2 : 3으로 비례배분하면 20 × 2/5 = 8, 20 × 3/5 = 12 → 8칸과 12칸을 칠해요.<br>남은 칸보다 많이 칠하게 되면 남은 칸까지만 칠하고 집이 완성돼요.</p>
+  </div>
+</div>
+
+<script src="../shared/base.js?v=1.0"></script>
+<script>
+/* =========================================================
+   알록달록 우리 집 — 6-2 비례식과 비례배분 (만든이 푸르이든)
+   ========================================================= */
+const VERSION = 'v1.0';
+const CHANGELOG = [['v1.0', '2026-12-15', '첫 공개: 주사위 2개로 비 만들기, 수 카드 고르기, 비례배분해서 50칸 집 색칠하기']];
+const HOUSE_CELLS = 50;
+// 집 모양: 줄마다 칠할 수 있는 칸(열 번호 0~9)
+const SHAPE = [[3, 6], [2, 7], [0, 9], [2, 7], [2, 7], [2, 7], [2, 7], [2, 7]];
+const CELL_POS = []; SHAPE.forEach(([a, b], r) => { for (let c = a; c <= b; c++) CELL_POS.push([r, c]); });
+// 수 카드: 주사위 두 눈의 합(2~12)마다 쓸 수 있는 카드가 있도록
+const DECK = [4, 6, 8, 9, 10, 12, 14, 15, 16, 18, 20, 21, 22, 24];
+const PAINT = ['#ff6b6b', '#ffa94d', '#ffd43b', '#69db7c', '#4dabf7', '#9775fa', '#f783ac', '#38d9a9', '#a9e34b', '#748ffc', '#e599f7', '#ff8787', '#66d9e8', '#ffc078'];
+
+const H = { cardMode: '8', hint: true, houses: [], recs: [[], []], paintIdx: [0, 7], phase: 'wait', dice: [1, 1], cards: [], N: 0, fields: ['', ''], focus: 0 };
+
+function newGame() {
+  H.houses = [Array(HOUSE_CELLS).fill(null), Array(HOUSE_CELLS).fill(null)];
+  H.recs = [[], []]; H.paintIdx = [0, 7]; H.phase = 'wait';
+  renderHouse(0); renderHouse(1); renderCenter();
+}
+const filled = (p) => H.houses[p].filter(Boolean).length;
+
+/* ---------- 집 그리기 ---------- */
+function renderHouse(p, fresh = []) {
+  const el = $('h' + p);
+  el.classList.toggle('turn', G.turn === p && !G.over);
+  el.style.borderColor = pcolor(p);
+  const cells = CELL_POS.map(([r, c], i) => {
+    const col = H.houses[p][i];
+    return `<div class="cell ${fresh.includes(i) ? 'new' : ''}" style="grid-row:${r + 1};grid-column:${c + 1};${col ? `background:${col}` : ''}"></div>`;
+  }).join('');
+  const rows = H.recs[p].map((r) => `<tr><td>${r.n ?? '–'}</td><td>${r.ratio}</td><td class="${r.ok ? '' : 'x'}">${r.ok ? r.ok : '×'}</td></tr>`).join('');
+  el.innerHTML = `<div class="hn"><span class="dot" style="background:${pcolor(p)}"></span>${esc(pname(p))}의 집<span class="cnt">${filled(p)}<small> / ${HOUSE_CELLS}칸</small></span></div>
+    <div class="hgrid">${cells}</div>
+    <div class="rec-wrap"><table class="rec"><thead><tr><th>수 카드</th><th>비</th><th>칠한 칸 수</th></tr></thead><tbody>${rows || '<tr><td colspan="3" style="color:#9aa0c0">아직 기록이 없어요</td></tr>'}</tbody></table></div>`;
+  const wrap = el.querySelector('.rec-wrap'); wrap.scrollTop = wrap.scrollHeight;
+}
+
+/* ---------- 가운데 진행판 ---------- */
+function renderCenter() {
+  const c = $('center'), p = G.turn, [a, b] = H.dice;
+  const who = `<div class="who" style="color:${pcolor(p)}">${esc(pname(p))}의 차례</div>`;
+  if (H.phase === 'wait') { c.innerHTML = `${who}<div class="dicebox">${diceHTML(1, 'd0')}${diceHTML(1, 'd1')}</div>`; return; }
+  if (H.phase === 'roll') {
+    c.innerHTML = `${who}<div class="dicebox">${diceHTML(a, 'd0')}${diceHTML(b, 'd1')}</div>
+      <div class="ask">주사위 2개를 굴려 비를 만들어요.</div>
+      <button class="btn" id="rollBtn">주사위 굴리기</button>`;
+    $('rollBtn').onclick = doRoll; return;
+  }
+  if (H.phase === 'card') {
+    c.innerHTML = `${who}<div class="dicebox" style="transform:scale(.7);margin:0 0 -12px">${diceHTML(a)}${diceHTML(b)}</div>
+      <div class="ratio">${a}<span>:</span>${b}</div>
+      <div class="ask">이 비로 비례배분할 수 있는 수 카드를 골라요.<br><small style="color:#6b7099">(나눈 두 값이 자연수가 되어야 해요)</small></div>
+      <div class="cards">${H.cards.map((n) => `<button class="ncard" data-n="${n}">${n}</button>`).join('')}</div>
+      <button class="none-btn" id="noneBtn">알맞은 카드가 없어요</button>
+      ${hintHTML()}`;
+    c.querySelectorAll('.ncard').forEach((btn) => (btn.onclick = () => chooseCard(+btn.dataset.n)));
+    $('noneBtn').onclick = noCard; bindHint(); return;
+  }
+  if (H.phase === 'split') {
+    const [ca, cb] = H.turnColors;
+    c.innerHTML = `${who}
+      <div class="split"><b>${H.N}</b>${josa(H.N,'을','를')} <b>${a} : ${b}</b>${ro(b)} 비례배분하면</div>
+      <div class="fields"><div class="field ${H.focus === 0 ? 'focus' : ''}" data-f="0"><span class="sw" style="background:${ca}"></span>${H.fields[0] || ''}</div>${H.fields[0] ? josa(H.fields[0],'과','와') : '과(와)'}
+        <div class="field ${H.focus === 1 ? 'focus' : ''}" data-f="1"><span class="sw" style="background:${cb}"></span>${H.fields[1] || ''}</div></div>
+      <div class="kp" id="kp">${keypadHTML(false)}</div>
+      <button class="ok-btn" id="okBtn" ${H.fields[0] && H.fields[1] ? '' : 'disabled'}>확인</button>
+      ${hintHTML()}`;
+    c.querySelectorAll('.field').forEach((f) => (f.onclick = () => { H.focus = +f.dataset.f; renderCenter(); }));
+    bindKeypad($('kp'), (k) => {
+      H.fields[H.focus] = typeKey(H.fields[H.focus], k, 3);
+      if (k !== '⌫' && k !== 'C' && H.focus === 0 && H.fields[0].length >= String(Math.round(H.N * a / (a + b))).length) H.focus = 1;
+      renderCenter();
+    });
+    $('okBtn').onclick = checkSplit; bindHint(); return;
+  }
+  if (H.phase === 'result') {
+    c.innerHTML = `${who}<div class="res">${H.resultHTML}</div><button class="btn go" id="goBtn">${H.won ? '결과 보기' : '짝에게 넘기기'}</button>`;
+    $('goBtn').onclick = afterResult;
+  }
+}
+function hintHTML() {
+  if (!H.hint) return '';
+  return `<button class="hint-btn" id="hintBtn">비례배분 방법 살짝 보기</button>
+    <div class="hint-box" id="hintBox">■를 ● : ▲로 비례배분하기<br>■ × ●/(●+▲) 과(와) ■ × ▲/(●+▲)<br>■가 (●+▲)로 나누어떨어져야 자연수가 돼요.</div>`;
+}
+function bindHint() { const b = $('hintBtn'); if (b) b.onclick = () => $('hintBox').classList.toggle('on'); }
+
+/* ---------- 진행 ---------- */
+function startTurn() {
+  H.phase = 'roll'; H.fields = ['', '']; H.focus = 0;
+  const p = G.turn;
+  H.turnColors = [PAINT[H.paintIdx[p] % PAINT.length], PAINT[(H.paintIdx[p] + 1) % PAINT.length]];
+  renderHouse(0); renderHouse(1); renderCenter();
+}
+async function doRoll() {
+  if (G.busy || H.phase !== 'roll') return;
+  G.busy = true; $('rollBtn').disabled = true;
+  H.dice = await rollDice([$('d0'), $('d1')]);
+  G.busy = false;
+  H.cards = H.cardMode === 'all' ? DECK.slice() : shuffle(DECK.slice()).slice(0, 8).sort((x, y) => x - y);
+  H.phase = 'card'; renderCenter();
+}
+const ratioText = () => `${H.dice[0]} : ${H.dice[1]}`;
+function chooseCard(n) {
+  if (H.phase !== 'card') return;
+  const [a, b] = H.dice, s = a + b;
+  sfx.tap();
+  if (n % s !== 0) {
+    sfx.bad();
+    H.recs[G.turn].push({ n, ratio: ratioText(), ok: null });
+    showResult(`<div class="big" style="color:#e5484d">×</div>
+      ${n}${josa(n,'은','는')} ${a} : ${b}${ro(b)} 비례배분하면 자연수가 되지 않아요.
+      <div class="sol">${n} × ${a}/${s} = ${fracText(n * a, s)}<br>${n}${josa(n,'이','가')} ${s}${ro(s)} 나누어떨어지지 않아요.</div>`);
+    return;
+  }
+  H.N = n; H.phase = 'split'; H.fields = ['', '']; H.focus = 0; renderCenter();
+}
+function noCard() {
+  if (H.phase !== 'card') return;
+  const [a, b] = H.dice, s = a + b, ok = H.cards.filter((n) => n % s === 0);
+  H.recs[G.turn].push({ n: null, ratio: ratioText(), ok: null });
+  if (!ok.length) { sfx.pass(); showResult(`<div class="big" style="color:#2fae60">맞아요!</div>이 카드들 중에는 ${s}${ro(s)} 나누어떨어지는 수가 없어요.<br>이번 차례는 칠할 수 없어요.`); }
+  else { sfx.bad(); showResult(`<div class="big" style="color:#e5484d">있었어요!</div>${ok.join(', ')}${josa(ok[ok.length-1],'은','는')} ${s}${ro(s)} 나누어떨어져서<br>${a} : ${b}${ro(b)} 비례배분할 수 있어요.`); }
+}
+function fracText(x, y) { return x % y === 0 ? String(x / y) : `${x}/${y}`; }
+function checkSplit() {
+  const [a, b] = H.dice, s = a + b, N = H.N;
+  const x = N * a / s, y = N * b / s;
+  const okv = +H.fields[0] === x && +H.fields[1] === y;
+  const sol = `<div class="sol">${N} × ${a}/${s} = ${x}<br>${N} × ${b}/${s} = ${y}</div>`;
+  if (!okv) {
+    sfx.bad();
+    H.recs[G.turn].push({ n: N, ratio: ratioText(), ok: null });
+    showResult(`<div class="big" style="color:#e5484d">아쉬워요!</div>내가 쓴 값: ${H.fields[0]}${josa(H.fields[0],'과','와')} ${H.fields[1]}${sol}`);
+    return;
+  }
+  // 색칠: 앞쪽 비는 첫 번째 색, 뒤쪽 비는 두 번째 색. 남은 칸까지만
+  const p = G.turn, house = H.houses[p], fresh = [];
+  const na = Math.min(x, HOUSE_CELLS - filled(p)), nb = Math.min(y, HOUSE_CELLS - filled(p) - na);
+  let ka = na, kb = nb;
+  for (let i = 0; i < HOUSE_CELLS && (ka || kb); i++) {
+    if (house[i]) continue;
+    if (ka) { house[i] = H.turnColors[0]; ka--; } else { house[i] = H.turnColors[1]; kb--; }
+    fresh.push(i);
+  }
+  H.paintIdx[p] += 2;
+  sfx.good();
+  H.recs[p].push({ n: N, ratio: ratioText(), ok: `${x}, ${y}` });
+  G.players[p].score = filled(p);
+  renderCards(); renderHouse(p, fresh);
+  H.won = filled(p) >= HOUSE_CELLS;
+  showResult(`<div class="big" style="color:#2fae60">정답!</div>${x}칸과 ${y}칸을 칠해요.${sol}${H.won ? '<div style="margin-top:8px;font-weight:900">🏠 집을 완성했어요!</div>' : ''}`);
+}
+function showResult(html) { H.resultHTML = html; H.phase = 'result'; renderCenter(); }
+function afterResult() {
+  if (H.won) { H.won = false; endGame(`${pname(G.turn)}의 집 완성!`, '먼저 50칸을 칠해 집을 완성했어요.'); return; }
+  nextTurn('주사위를 굴려요'); startTurn();
+}
+
+Base.init({
+  title: '알록달록 우리 집', logoHTML: '알록달록 우리 집', version: VERSION, changelog: CHANGELOG,
+  starAlpha: 0, startHint: '주사위 2개를 굴려 비를 만들어요',
+  scoreText: (i) => `${filled(i)}<small>/50칸</small>`, endScoreText: (i) => filled(i), endUnit: '칸 칠함',
+  onNewGame: () => newGame(),
+  onReady: () => startTurn()
+});
+segInit('cardSeg', (v) => (H.cardMode = v));
+segInit('hintSeg', (v) => (H.hint = v === '1'));
+</script>
+</body>
+</html>

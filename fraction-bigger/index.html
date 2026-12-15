@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>누가 더 클까?</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css?v=1.0">
+<style>
+  :root{--accent:#ff922b;--accent-ink:#fff;--ink:#c2410c}
+  body{background:#f6c77a;background-image:linear-gradient(45deg,rgba(255,255,255,.18) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.18) 75%),linear-gradient(45deg,rgba(255,255,255,.18) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.18) 75%);background-size:60px 60px;background-position:0 0,30px 30px;color:#4a2c0a}
+  #start .title,#start .subtitle,#start .pbox h3,#start .opts h4{color:#4a2c0a;text-shadow:none}
+  #start .title b{color:#c2410c}
+  #start .card{background:rgba(255,255,255,.55);border-color:rgba(255,255,255,.8)}
+  #start .pbox input{color:#4a2c0a;background:#fff;border-color:#e9b46a}
+  #start .seg{background:rgba(160,90,20,.15)}
+  #start .seg button{color:#7a4a14}
+  #start .seg button.sel{color:#fff}
+  #start .btn.ghost{background:rgba(255,255,255,.7);color:#7a4a14}
+  .homelink{background:rgba(255,255,255,.6);color:#7a4a14}
+  .credit{color:#7a4a14}
+  .topbar .iconbtn{background:rgba(255,255,255,.6);color:#7a4a14}
+  .pcard{background:rgba(255,255,255,.55);color:#4a2c0a}
+  .pcard.turn{background:#fff}
+  .pcard .tt{color:#c2410c}
+  .topbar .logo{color:#4a2c0a}
+
+  .stage{display:flex;flex-direction:column;align-items:center;padding:4px 14px 12px;gap:10px}
+  .roundbar{font-family:'Jua';font-size:24px;background:rgba(255,255,255,.75);padding:4px 22px;border-radius:999px}
+  .roundbar b{color:#c2410c;font-weight:400}
+  .frames{display:flex;gap:18px;width:100%;justify-content:center}
+  .frame{width:500px;background:#fff;border-radius:22px;border:10px solid #9a4a1e;box-shadow:0 8px 0 rgba(0,0,0,.12);padding:12px 16px 16px;position:relative;transition:.25s}
+  .frame.turn{box-shadow:0 0 0 5px var(--accent),0 8px 0 rgba(0,0,0,.12)}
+  .frame .fn{display:flex;align-items:center;gap:8px;font-weight:900;font-size:19px}
+  .frame .fn .dot{width:18px;height:18px;border-radius:50%}
+  .frame .fn .st{margin-left:auto;font-size:15px;color:#9a6a3a;font-weight:700}
+  .expr{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:14px;min-height:190px}
+  .op{font-family:'Jua';font-size:58px;color:#4a2c0a}
+  .mixed{display:flex;align-items:center;gap:6px}
+  .fracbox{display:flex;flex-direction:column;align-items:center;gap:8px}
+  .fracbox .bar{width:96px;height:5px;border-radius:3px;background:#4a2c0a}
+  .slot{width:80px;height:80px;border-radius:16px;border:4px solid #c9b8a3;font-family:'Jua';font-size:50px;display:flex;align-items:center;justify-content:center;color:#4a2c0a;background:#fffaf2}
+  .slot.open{border-color:var(--accent);background:#fff3e0;animation:blink 1s infinite;cursor:pointer}
+  @keyframes blink{50%{box-shadow:0 0 0 6px rgba(255,146,43,.3)}}
+  .slot.filled{border-color:#4a2c0a;background:#fff}
+  .slot.whole{height:80px}
+  .frame .resline{margin-top:6px;text-align:center;font-size:19px;font-weight:700;min-height:28px}
+  .deckrow{display:flex;align-items:center;gap:24px;margin-top:4px}
+  .deck{width:110px;height:150px;border-radius:16px;background:repeating-linear-gradient(45deg,#ff922b,#ff922b 10px,#ffa94d 10px,#ffa94d 20px);border:6px solid #fff;box-shadow:0 6px 0 rgba(0,0,0,.18);display:flex;align-items:center;justify-content:center;font-family:'Jua';font-size:72px;color:#4a2c0a}
+  .deck.face{background:#fff;border-color:#ff922b}
+  .deck.flip{animation:flip .4s}
+  @keyframes flip{0%{transform:rotateY(90deg)}100%{transform:rotateY(0)}}
+  .dmsg{font-size:19px;font-weight:700;max-width:420px;line-height:1.5;background:rgba(255,255,255,.75);border-radius:16px;padding:10px 16px}
+  /* 분수 글자 */
+  .fr{display:inline-flex;align-items:center;gap:4px;vertical-align:middle;font-weight:900}
+  .fr .nd{display:inline-flex;flex-direction:column;align-items:center;line-height:1.05}
+  .fr .nd span:first-child{border-bottom:2px solid currentColor;padding:0 3px}
+  /* 계산 창 */
+  .abox{width:820px;max-width:96vw;display:flex;gap:22px}
+  .aleft{flex:1;display:flex;flex-direction:column;align-items:center;text-align:center}
+  .atag{font-family:'Jua';font-size:20px;padding:4px 16px;border-radius:999px;color:#fff}
+  .aexpr{font-size:34px;margin:16px 0 8px}
+  .aexpr .fr{font-size:34px}
+  .afields{display:flex;align-items:center;gap:10px;margin-top:6px;font-size:34px;font-weight:900}
+  .afields .nd{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .afields .nd .bar{width:100px;height:4px;background:#22264a;border-radius:2px}
+  .af{width:100px;height:62px;border-radius:14px;border:3px solid #cfd3e6;font-size:32px;font-weight:900;display:flex;align-items:center;justify-content:center;background:#fff}
+  .af.focus{border-color:#ff922b;box-shadow:0 0 0 3px rgba(255,146,43,.25)}
+  .anote{font-size:14px;color:#6b7099;margin-top:10px;line-height:1.5}
+  .aright{width:280px}
+  .sub-btn{width:100%;margin-top:12px;font-family:'Jua';font-size:24px;padding:12px;border-radius:16px;background:#2fae60;color:#fff;box-shadow:0 4px 0 #1f7a42}
+  /* 비교 창 */
+  .cmp{width:900px;max-width:96vw;text-align:center}
+  .cmp h2{font-family:'Jua';font-weight:400;font-size:44px;color:#c2410c}
+  .cmp .rows{display:flex;gap:16px;margin-top:14px}
+  .cmp .row{flex:1;border-radius:18px;padding:12px;background:#fff8ef;border:4px solid}
+  .cmp .row .nm{font-weight:900;font-size:19px}
+  .cmp .row .v{font-size:32px;margin:6px 0}
+  .cmp .row .sol{font-size:16px;line-height:1.7;color:#5c4020;background:#fff;border-radius:12px;padding:8px}
+  .cmp .row .ok{font-weight:900;margin-top:6px}
+  .cmp .bars{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+  .cmp .bars div{height:26px;border-radius:13px;transition:width .8s}
+  .cmp .btn{margin-top:18px}
+</style>
+</head>
+<body>
+<canvas class="stars" id="stars"></canvas>
+
+<section class="screen on" id="start">
+  <a class="homelink" href="../">← 수업 게임 모음</a>
+  <div class="title">누가 더 <b>클까?</b></div>
+  <div class="subtitle">6학년 2학기 수학 · 1. 분수의 나눗셈 · 수학 놀이에 풍덩</div>
+  <div class="players">
+    <div class="card pbox"><h3>첫 번째 친구</h3><input id="n0" maxlength="8" placeholder="이름" value="친구 1"><div class="chips" id="c0"></div></div>
+    <div class="card pbox"><h3>두 번째 친구</h3><input id="n1" maxlength="8" placeholder="이름" value="친구 2"><div class="chips" id="c1"></div></div>
+  </div>
+  <div class="opts" style="width:1000px;max-width:96vw">
+    <div class="card"><h4>이기는 사람</h4><div class="seg" id="winSeg"><button data-v="big" class="sel">결과가 더 큰 사람</button><button data-v="small">더 작은 사람</button></div></div>
+    <div class="card"><h4>나눗셈 식</h4><div class="seg" id="shapeSeg"><button data-v="simple" class="sel">분수 ÷ 분수</button><button data-v="mixed">대분수 ÷ 대분수</button></div></div>
+    <div class="card"><h4>몇 판</h4><div class="seg" id="roundSeg"><button data-v="3">3판</button><button data-v="4" class="sel">4판</button><button data-v="5">5판</button></div></div>
+  </div>
+  <div class="btnrow">
+    <button class="btn ghost" onclick="openM('rulesModal')">놀이 방법</button>
+    <button class="btn" onclick="startGame()">게임 시작</button>
+  </div>
+  <button class="credit" onclick="openLog()">만든이 푸르이든 · <span class="ver"></span></button>
+</section>
+
+<section class="screen" id="game">
+  <div class="stage" id="stage">
+    <div class="roundbar" id="roundbar"></div>
+    <div class="frames"><div class="frame" id="f0"></div><div class="frame" id="f1"></div></div>
+    <div class="deckrow"><div class="deck" id="deck"></div><div><button class="btn" id="drawBtn">카드 뽑기</button><div class="dmsg" id="dmsg" style="margin-top:10px"></div></div></div>
+  </div>
+</section>
+
+<div class="modal" id="aModal">
+  <div class="mbox abox" id="aBox">
+    <div class="aleft">
+      <span class="atag" id="aWho"></span>
+      <div class="aexpr" id="aExpr"></div>
+      <div class="afields" id="aFields"></div>
+      <div class="anote">자연수 칸은 비워 둬도 돼요. 가분수로 써도 되고, 약분하지 않아도 돼요.<br>나누어떨어지면 자연수 칸에만 써요.</div>
+    </div>
+    <div class="aright"><div id="aKp"></div><button class="sub-btn" id="aSubmit">계산 끝!</button></div>
+  </div>
+</div>
+
+<div class="modal" id="cModal"><div class="mbox cmp" id="cBox"></div></div>
+
+<div class="modal" id="rulesModal" onclick="if(event.target===this)closeM('rulesModal')">
+  <div class="mbox rules">
+    <button class="close-x" onclick="closeM('rulesModal')">×</button>
+    <h2>놀이 방법</h2>
+    <ol>
+      <li>게임을 시작하면 먼저 할 사람이 무작위로 정해져요. 한 사람에 나눗셈 식 판이 하나씩 있어요.</li>
+      <li>내 차례에 [카드 뽑기]를 누르면 1~9 중 한 수가 나와요. 그 수를 내 식의 빈칸 하나에 적어요.</li>
+      <li>한 칸에 하나의 수만 적을 수 있고, 한 번 적으면 칸을 옮길 수 없어요. 카드는 다시 섞어서 뽑아요.</li>
+      <li>번갈아 가며 빈칸이 모두 채워질 때까지 해요.</li>
+      <li>각자 자기 나눗셈을 계산해서 결과를 써요. 계산이 틀리면 그 판은 인정되지 않아요.</li>
+      <li>결과가 더 큰 사람이 그 판을 이겨요(설정에 따라 더 작은 사람). 정해진 판 수가 끝나면 더 많이 이긴 사람이 승리!</li>
+    </ol>
+    <p class="note">생각해 보기: 나눗셈의 결과를 크게 하려면 어느 칸에 큰 수를, 어느 칸에 작은 수를 넣어야 할까요?</p>
+  </div>
+</div>
+
+<script src="../shared/base.js?v=1.0"></script>
+<script>
+/* =========================================================
+   누가 더 클까? — 6-2 분수의 나눗셈 (만든이 푸르이든)
+   ========================================================= */
+const VERSION = 'v1.0';
+const CHANGELOG = [['v1.0', '2026-12-15', '첫 공개: 수 카드 뽑아 분수의 나눗셈 식 채우기, 직접 계산, 결과 비교, 대분수·더 작은 사람 이기기 설정']];
+const F = { win: 'big', shape: 'simple', rounds: 4, round: 1, starter: 0, slots: [[], []], card: null, phase: 'wait', ans: [null, null], ansIdx: 0, fields: ['', '', ''], focus: 1 };
+
+// 칸 번호: 분수 ÷ 분수 → [가분자, 가분모, 나분자, 나분모] / 대분수 → [가자연수, 가분자, 가분모, 나자연수, 나분자, 나분모]
+const nSlots = () => (F.shape === 'mixed' ? 6 : 4);
+const gcd = (a, b) => (b ? gcd(b, a % b) : Math.abs(a));
+function parts(p) {   // [w1, a, b, w2, c, d]
+  const s = F.slots[p];
+  return F.shape === 'mixed' ? s : [0, s[0], s[1], 0, s[2], s[3]];
+}
+// 정확한 몫 P/Q (기약분수)
+function exact(p) {
+  const [w1, a, b, w2, c, d] = parts(p);
+  const P = (w1 * b + a) * d, Q = b * (w2 * d + c), g = gcd(P, Q);
+  return [P / g, Q / g];
+}
+function frHTML(P, Q) {   // 기약분수를 대분수/자연수 모양으로
+  if (Q === 1) return `<span class="fr">${P}</span>`;
+  const w = Math.floor(P / Q), r = P % Q;
+  return `<span class="fr">${w ? w : ''}<span class="nd"><span>${r}</span><span>${Q}</span></span></span>`;
+}
+const fr = (n, d, w) => `<span class="fr">${w ? w : ''}<span class="nd"><span>${n}</span><span>${d}</span></span></span>`;
+
+function newGame(first) {
+  F.round = 1; F.starter = first; resetRound();
+}
+function resetRound() {
+  F.slots = [Array(nSlots()).fill(null), Array(nSlots()).fill(null)];
+  F.card = null; F.phase = 'draw'; F.ans = [null, null];
+  render();
+}
+
+/* ---------- 그리기 ---------- */
+function slotHTML(p, i) {
+  const v = F.slots[p][i], open = F.phase === 'place' && G.turn === p && v == null;
+  return `<div class="slot ${v != null ? 'filled' : ''} ${open ? 'open' : ''}" data-p="${p}" data-i="${i}">${v ?? ''}</div>`;
+}
+function fracSlots(p, i) { return `<div class="fracbox">${slotHTML(p, i)}<div class="bar"></div>${slotHTML(p, i + 1)}</div>`; }
+function exprHTML(p) {
+  if (F.shape === 'mixed') return `<div class="mixed">${slotHTML(p, 0)}${fracSlots(p, 1)}</div><div class="op">÷</div><div class="mixed">${slotHTML(p, 3)}${fracSlots(p, 4)}</div>`;
+  return `${fracSlots(p, 0)}<div class="op">÷</div>${fracSlots(p, 2)}`;
+}
+function render() {
+  $('roundbar').innerHTML = `<b>${F.round}</b> / ${F.rounds}판 · 결과가 더 <b>${F.win === 'big' ? '큰' : '작은'}</b> 사람이 이겨요`;
+  [0, 1].forEach((p) => {
+    const el = $('f' + p);
+    el.classList.toggle('turn', G.turn === p && !G.over && (F.phase === 'draw' || F.phase === 'place'));
+    const left = F.slots[p].filter((v) => v == null).length;
+    el.innerHTML = `<div class="fn"><span class="dot" style="background:${pcolor(p)}"></span>${esc(pname(p))}<span class="st">${left ? `빈칸 ${left}개` : '다 채웠어요'}</span></div>
+      <div class="expr">${exprHTML(p)}</div><div class="resline" id="res${p}"></div>`;
+  });
+  const deck = $('deck');
+  deck.className = 'deck' + (F.card != null ? ' face' : '');
+  deck.textContent = F.card ?? '';
+  const btn = $('drawBtn');
+  btn.style.display = F.phase === 'draw' ? '' : 'none';
+  $('dmsg').textContent = F.phase === 'draw' ? `${pname(G.turn)}, 카드를 뽑아요.` :
+    F.phase === 'place' ? `${pname(G.turn)}, ${F.card}을(를) 적을 칸을 골라 눌러요.`.replace('을(를)', josa(F.card, '을', '를')) :
+    F.phase === 'calc' ? '빈칸을 모두 채웠어요! 각자 계산해요.' : '';
+  document.querySelectorAll('.slot.open').forEach((s) => (s.onclick = () => place(+s.dataset.p, +s.dataset.i)));
+  renderCards();
+}
+
+/* ---------- 카드 뽑기·적기 ---------- */
+async function draw() {
+  if (F.phase !== 'draw' || G.busy) return;
+  G.busy = true; $('drawBtn').disabled = true;
+  const deck = $('deck'); deck.className = 'deck';
+  sfx.dice();
+  for (let i = 0; i < 7; i++) { deck.textContent = ''; await sleep(60); }
+  F.card = rand(1, 9);
+  deck.className = 'deck face flip'; deck.textContent = F.card;
+  await sleep(350);
+  G.busy = false; $('drawBtn').disabled = false;
+  F.phase = 'place'; render();
+}
+function place(p, i) {
+  if (F.phase !== 'place' || p !== G.turn || F.slots[p][i] != null) return;
+  F.slots[p][i] = F.card; F.card = null; sfx.step();
+  const allFull = F.slots.every((s) => s.every((v) => v != null));
+  if (allFull) { F.phase = 'calc'; render(); setTimeout(startCalc, 700); return; }
+  const other = 1 - p;
+  if (F.slots[other].some((v) => v == null)) { F.phase = 'draw'; G.turn = other; render(); }
+  else { F.phase = 'draw'; render(); }
+}
+
+/* ---------- 계산하기 ---------- */
+function startCalc() { F.ansIdx = 0; openAnswer(F.starter); }
+function exprText(p) {
+  const [w1, a, b, w2, c, d] = parts(p);
+  return `${fr(a, b, w1)} ÷ ${fr(c, d, w2)} =`;
+}
+function openAnswer(p) {
+  G.turn = p; render();
+  F.calcP = p; F.fields = ['', '', '']; F.focus = 1;
+  $('aWho').textContent = `${pname(p)}의 계산`; $('aWho').style.background = pcolor(p);
+  $('aExpr').innerHTML = exprText(p);
+  drawFields();
+  openM('aModal');
+}
+function drawFields() {
+  const f = (i) => `<div class="af ${F.focus === i ? 'focus' : ''}" data-af="${i}">${F.fields[i]}</div>`;
+  $('aFields').innerHTML = `${f(0)}<div class="nd">${f(1)}<div class="bar"></div>${f(2)}</div>`;
+  $('aFields').querySelectorAll('.af').forEach((el) => (el.onclick = () => { F.focus = +el.dataset.af; drawFields(); }));
+}
+bindKeypad($('aKp'), (k) => { F.fields[F.focus] = typeKey(F.fields[F.focus], k, 3); drawFields(); });
+$('aKp').innerHTML = keypadHTML(false);
+$('aSubmit').onclick = () => {
+  const [ws, ns, ds] = F.fields;
+  if ((ns === '') !== (ds === '') || (ws === '' && ns === '') || ds === '0') { shakeEl($('aBox')); toast('분자와 분모를 함께 써요', '', 1200); return; }
+  const W = +ws || 0, N = +ns || 0, D = +ds || 1;
+  const [P, Q] = exact(F.calcP);
+  const ok = (W * D + N) * Q === P * D;
+  F.ans[F.calcP] = { W: ws, N: ns, D: ds, ok };
+  closeM('aModal');
+  if (F.ansIdx === 0) { F.ansIdx = 1; setTimeout(() => openAnswer(1 - F.starter), 300); }
+  else setTimeout(compare, 300);
+};
+
+/* ---------- 비교 ---------- */
+function solText(p) {
+  const [w1, a, b, w2, c, d] = parts(p), [P, Q] = exact(p);
+  let s = '';
+  let A = a, B1 = b, C = c, D = d;
+  if (F.shape === 'mixed') {
+    A = w1 * b + a; C = w2 * d + c;
+    s += `${fr(a, b, w1)} = ${fr(A, b)}, ${fr(c, d, w2)} = ${fr(C, d)}<br>`;
+  }
+  s += `${fr(A, B1)} ÷ ${fr(C, D)} = ${fr(A, B1)} × ${fr(D, C)} = ${fr(A * D, B1 * C)}`;
+  if (A * D !== P || B1 * C !== Q) s += ` = ${frHTML(P, Q)}`;
+  return s;
+}
+function compare() {
+  const v = [0, 1].map((p) => { const [P, Q] = exact(p); return P / Q; });
+  const ok = F.ans.map((x) => x.ok);
+  let winner = null;
+  if (ok[0] && ok[1]) { if (v[0] !== v[1]) winner = (F.win === 'big') === (v[0] > v[1]) ? 0 : 1; }
+  else if (ok[0]) winner = 0; else if (ok[1]) winner = 1;
+  if (winner != null) G.players[winner].score++;
+  renderCards();
+  const mx = Math.max(v[0], v[1]) || 1;
+  const ansText = (a) => (a.N ? fr(a.N, a.D, a.W) : `<span class="fr">${a.W}</span>`);
+  const row = (p) => {
+    const [P, Q] = exact(p), a = F.ans[p];
+    return `<div class="row" style="border-color:${pcolor(p)}"><div class="nm" style="color:${pcolor(p)}">${esc(pname(p))}</div>
+      <div class="v">${frHTML(P, Q)}</div>
+      <div class="sol">${solText(p)}</div>
+      <div class="ok" style="color:${a.ok ? '#2fae60' : '#e5484d'}">${a.ok ? '계산 정답!' : '계산이 틀렸어요'} (쓴 답: ${ansText(a)})</div></div>`;
+  };
+  const why = !ok[0] && !ok[1] ? '둘 다 계산이 틀려서 이번 판은 무승부예요.'
+    : winner == null ? '결과가 같아서 무승부예요.'
+    : ok[0] && ok[1] ? `결과가 더 ${F.win === 'big' ? '커서' : '작아서'} 이겼어요.` : '친구의 계산이 틀려서 이번 판을 가져갔어요.';
+  const last = F.round >= F.rounds;
+  $('cBox').innerHTML = `<h2>${winner == null ? '무승부!' : `${esc(pname(winner))} 승!`}</h2><div style="font-size:18px">${why}</div>
+    <div class="rows">${row(0)}${row(1)}</div>
+    <div class="bars">${[0, 1].map((p) => `<div style="width:${Math.max(4, (v[p] / mx) * 100)}%;background:${pcolor(p)}"></div>`).join('')}</div>
+    <button class="btn" id="cNext">${last ? '결과 보기' : '다음 판'}</button>`;
+  (winner != null ? sfx.good : sfx.pass)();
+  openM('cModal');
+  $('cNext').onclick = () => {
+    closeM('cModal');
+    if (last) { endGame(null, `${F.rounds}판 중 이긴 판 수`); return; }
+    F.round++; F.starter = 1 - F.starter; G.turn = F.starter;
+    resetRound(); toast(`${F.round}판 시작`, `${pname(G.turn)} 먼저 뽑아요`, 1300);
+  };
+}
+
+$('drawBtn').onclick = draw;
+Base.init({
+  title: '누가 더 클까?', version: VERSION, changelog: CHANGELOG, starAlpha: 0,
+  unit: '승', endUnit: '판 이김', startHint: '카드를 뽑아 빈칸에 적어요',
+  onNewGame: (first) => newGame(first),
+  onReady: () => render(),
+  onAbort: () => { closeM('aModal'); closeM('cModal'); }
+});
+segInit('winSeg', (v) => (F.win = v));
+segInit('shapeSeg', (v) => (F.shape = v));
+segInit('roundSeg', (v) => (F.rounds = +v));
+</script>
+</body>
+</html>
