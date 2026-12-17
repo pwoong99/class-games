@@ -54,6 +54,11 @@
   .fsicon{position:absolute;top:16px;right:18px;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.9);color:#2a1a6e;box-shadow:0 4px 0 rgba(0,0,0,.25);z-index:3}
   .fsicon:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
   .iconbtn.fs-toggle{width:46px;padding:0}
+  .iconbtn.ico{width:46px;padding:0;display:flex;align-items:center;justify-content:center}
+  .iconbtn.ico svg{width:24px;height:24px}
+  .snd .i-off{display:none}
+  .snd.off .i-on{display:none}
+  .snd.off .i-off{display:block}
   .credit{position:absolute;bottom:12px;right:18px;font-size:13px;color:#9fb0ee;background:none;text-decoration:underline dotted}
 
   /* ---------- 게임 화면 ---------- */
@@ -174,9 +179,9 @@
     <div class="logo">내 <b>행성</b>을 찾아라!</div>
     <div class="pcards" id="pcards"></div>
     <button class="iconbtn" onclick="openRules()">놀이 방법</button>
-    <button class="iconbtn" id="soundBtn" onclick="toggleSound()">소리 켬</button>
+    <button class="iconbtn ico snd" id="soundBtn" onclick="toggleSound()" title="소리 끄기" aria-label="소리"><svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
     <button class="iconbtn fs-toggle" id="fsBtn" onclick="toggleFull()" title="전체 화면" aria-label="전체 화면"><svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
-    <button class="iconbtn" onclick="confirmEnd()">끝내기</button>
+    <button class="iconbtn ico" onclick="confirmEnd()" title="끝내기" aria-label="끝내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5" fill="currentColor"/></svg></button>
   </div>
   <div class="board-wrap" id="boardWrap">
     <canvas id="board"></canvas>
@@ -268,8 +273,9 @@
 /* =========================================================
    내 행성을 찾아라!  — 만든이 푸르이든
    ========================================================= */
-const VERSION = 'v1.12';
+const VERSION = 'v1.13';
 const CHANGELOG = [
+  ['v1.13','2026-12-17','소리 켜기·끄기, 끝내기 버튼을 아이콘으로'],
   ['v1.12','2026-12-17','전체 화면 아이콘 추가(시작 화면 오른쪽 위, 게임 중 위쪽 바)'],
   ['v1.11','2026-11-25','게임 중 \'처음으로\' 버튼, 시작 화면에 \'수업 게임 모음\'으로 가는 버튼 추가'],
   ['v1.1','2026-11-25','가위바위보 대신 무작위로 순서 정하기, 태블릿 터치 개선(출발 자리 이동·짧게 끌어도 최대 힘·두 손가락 무시·전체 화면 버튼), 끝내기 확인 창'],
@@ -348,7 +354,7 @@ const sfx = {
   tap(){beep(800,.04,'sine',.06)},
   pass(){beep(440,.12,'sine',.1);beep(330,.16,'sine',.1,.1)}
 };
-function toggleSound(){S.sound=!S.sound;$('soundBtn').textContent=S.sound?'소리 켬':'소리 끔'}
+function toggleSound(){S.sound=!S.sound;const b=$('soundBtn');b.classList.toggle('off',!S.sound);b.title=S.sound?'소리 끄기':'소리 켜기';}
 
 /* ---------- 배경 별 ---------- */
 function drawBgStars(){

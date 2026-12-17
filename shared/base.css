@@ -108,3 +108,9 @@ button:disabled{cursor:default}
 .fsicon{position:absolute;top:16px;right:18px;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.9);color:#4a3a2a;box-shadow:0 4px 0 rgba(0,0,0,.18);z-index:3}
 .fsicon:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
 .iconbtn.fs-toggle{width:46px;padding:0}
+
+.iconbtn.ico{width:46px;padding:0;display:flex;align-items:center;justify-content:center}
+.iconbtn.ico svg{width:24px;height:24px}
+.snd .i-off{display:none}
+.snd.off .i-on{display:none}
+.snd.off .i-off{display:block}
