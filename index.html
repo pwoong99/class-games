@@ -69,6 +69,7 @@
     <div class="badge"><i></i>수업 시간에 함께 하는 놀이</div>
     <h1><span>수</span><span>업</span><span>게</span><span>임</span><em>모음</em></h1>
     <p class="sub">태블릿 한 대로 짝과 함께 해요</p>
+    <div id="visits" style="margin-top:12px;min-height:30px"></div>
   </header>
 
   <div class="list">
@@ -119,6 +120,10 @@
       b.classList.toggle('on', isOn()); b.title = isOn() ? '전체 화면 끄기' : '전체 화면';
     }));
   })();
+</script>
+<script type="module">
+  import { visitCounter } from './shared/counter.js?v=1';
+  visitCounter('hub', document.getElementById('visits'));
 </script>
 </body>
 </html>
