@@ -30,6 +30,8 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const Base = { cfg: null };
 const FS_ICON = '<svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+const SND_ICON = '<svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg>';
+const END_ICON = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5" fill="currentColor"/></svg>';
 const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 
 /* ---------- 화면·창 ---------- */
@@ -57,7 +59,7 @@ const sfx = {
   step() { beep(660, 0.05, 'triangle', 0.08); },
   win() { [523, 659, 784, 1046, 1318].forEach((f, i) => beep(f, 0.25, 'triangle', 0.15, i * 0.12)); }
 };
-function toggleSound() { G.sound = !G.sound; const b = $('soundBtn'); b.classList.toggle('off', !G.sound); b.title = G.sound ? '소리 끄기' : '소리 켜기'; }
+function toggleSound() { G.sound = !G.sound; document.querySelectorAll('.snd').forEach((b) => { b.classList.toggle('off', !G.sound); b.title = G.sound ? '소리 끄기' : '소리 켜기'; }); }
 
 /* ---------- 전체 화면 ---------- */
 function toggleFull() {
@@ -216,9 +218,9 @@ Base.init = function (cfg) {
     <div class="logo">${cfg.logoHTML || cfg.title}</div>
     <div class="pcards" id="pcards"></div>
     <button class="iconbtn" onclick="openM('rulesModal')">놀이 방법</button>
-    <button class="iconbtn ico snd" id="soundBtn" onclick="toggleSound()" title="소리 끄기" aria-label="소리"><svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+    <button class="iconbtn ico snd" id="soundBtn" onclick="toggleSound()" title="소리 끄기" aria-label="소리">${SND_ICON}</button>
     <button class="iconbtn fs-toggle" id="fsBtn" onclick="toggleFull()" title="전체 화면" aria-label="전체 화면">${FS_ICON}</button>
-    <button class="iconbtn ico" onclick="confirmEnd()" title="끝내기" aria-label="끝내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5" fill="currentColor"/></svg></button>`;
+    <button class="iconbtn ico" onclick="confirmEnd()" title="끝내기" aria-label="끝내기">${END_ICON}</button>`;
   $('game').prepend(tb);
   // 공통 창들
   const wrap = document.createElement('div');
@@ -249,11 +251,14 @@ Base.init = function (cfg) {
     document.querySelectorAll('.fs-toggle').forEach((b) => { b.classList.toggle('on', isFull()); b.title = isFull() ? '전체 화면 끄기' : '전체 화면'; });
     cfg.onResize && setTimeout(cfg.onResize, 150);
   }));
-  // 시작 화면 오른쪽 위 전체 화면 아이콘
-  const fsStart = document.createElement('button');
-  fsStart.className = 'fsicon fs-toggle'; fsStart.title = '전체 화면'; fsStart.setAttribute('aria-label', '전체 화면');
-  fsStart.innerHTML = FS_ICON; fsStart.onclick = toggleFull;
-  $('start').appendChild(fsStart);
+  // 시작 화면 오른쪽 위 도구 모음: 놀이 방법 · 소리 · 전체 화면 · 끝내기(게임 모음으로 나가기)
+  const tools = document.createElement('div');
+  tools.className = 'starttools';
+  tools.innerHTML = `<button class="iconbtn" onclick="openM('rulesModal')">놀이 방법</button>
+    <button class="iconbtn ico snd" onclick="toggleSound()" title="소리 끄기" aria-label="소리">${SND_ICON}</button>
+    <button class="iconbtn ico fs-toggle" onclick="toggleFull()" title="전체 화면" aria-label="전체 화면">${FS_ICON}</button>
+    <button class="iconbtn ico" onclick="location.href='../'" title="끝내기(게임 모음으로)" aria-label="끝내기">${END_ICON}</button>`;
+  $('start').appendChild(tools);
   if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) document.querySelectorAll('.fs-toggle').forEach((b) => (b.style.display = 'none'));
   buildChips(); drawBgStars();
   window.addEventListener('resize', () => { drawBgStars(); cfg.onResize && cfg.onResize(); });

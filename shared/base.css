@@ -114,3 +114,8 @@ button:disabled{cursor:default}
 .snd .i-off{display:none}
 .snd.off .i-on{display:none}
 .snd.off .i-off{display:block}
+
+/* 시작 화면 오른쪽 위 도구 모음 */
+.starttools{position:absolute;top:14px;right:16px;display:flex;gap:8px;z-index:3}
+.starttools .iconbtn{height:46px;background:rgba(255,255,255,.2);color:#fff}
+.starttools .iconbtn.ico{width:50px}

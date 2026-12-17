@@ -59,6 +59,9 @@
   .snd .i-off{display:none}
   .snd.off .i-on{display:none}
   .snd.off .i-off{display:block}
+  .starttools{position:absolute;top:14px;right:16px;display:flex;gap:8px;z-index:3}
+  .starttools .iconbtn{height:46px;display:flex;align-items:center}
+  .starttools .iconbtn.ico{width:50px}
   .credit{position:absolute;bottom:12px;right:18px;font-size:13px;color:#9fb0ee;background:none;text-decoration:underline dotted}
 
   /* ---------- 게임 화면 ---------- */
@@ -154,7 +157,12 @@
 <!-- 시작 화면 -->
 <section class="screen on" id="start">
   <a class="homelink" href="../">← 수업 게임 모음</a>
-  <button class="fsicon fs-toggle" onclick="toggleFull()" title="전체 화면" aria-label="전체 화면"><svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+  <div class="starttools">
+    <button class="iconbtn" onclick="openRules()">놀이 방법</button>
+    <button class="iconbtn ico snd" onclick="toggleSound()" title="소리 끄기" aria-label="소리"><svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path d="M17 9.5l5 5M22 9.5l-5 5"/></svg></button>
+    <button class="iconbtn ico fs-toggle" onclick="toggleFull()" title="전체 화면" aria-label="전체 화면"><svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
+    <button class="iconbtn ico" onclick="location.href='../'" title="끝내기(게임 모음으로)" aria-label="끝내기"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4"/><path d="M5 4h12l-2.5 4L17 12H5" fill="currentColor"/></svg></button>
+  </div>
   <div class="title">내 <b>행성</b>을 찾아라!</div>
   <div class="subtitle">6학년 2학기 수학 · 5. 원의 둘레와 넓이 · 수학 놀이에 풍덩</div>
   <div class="players">
@@ -273,8 +281,9 @@
 /* =========================================================
    내 행성을 찾아라!  — 만든이 푸르이든
    ========================================================= */
-const VERSION = 'v1.13';
+const VERSION = 'v1.14';
 const CHANGELOG = [
+  ['v1.14','2026-12-17','이름 쓰는 첫 화면 오른쪽 위에도 놀이 방법·소리·전체 화면·끝내기 버튼'],
   ['v1.13','2026-12-17','소리 켜기·끄기, 끝내기 버튼을 아이콘으로'],
   ['v1.12','2026-12-17','전체 화면 아이콘 추가(시작 화면 오른쪽 위, 게임 중 위쪽 바)'],
   ['v1.11','2026-11-25','게임 중 \'처음으로\' 버튼, 시작 화면에 \'수업 게임 모음\'으로 가는 버튼 추가'],
@@ -354,7 +363,7 @@ const sfx = {
   tap(){beep(800,.04,'sine',.06)},
   pass(){beep(440,.12,'sine',.1);beep(330,.16,'sine',.1,.1)}
 };
-function toggleSound(){S.sound=!S.sound;const b=$('soundBtn');b.classList.toggle('off',!S.sound);b.title=S.sound?'소리 끄기':'소리 켜기';}
+function toggleSound(){S.sound=!S.sound;document.querySelectorAll('.snd').forEach(b=>{b.classList.toggle('off',!S.sound);b.title=S.sound?'소리 끄기':'소리 켜기';});}
 
 /* ---------- 배경 별 ---------- */
 function drawBgStars(){
