@@ -46,6 +46,14 @@
   .btn.ghost{background:rgba(255,255,255,.14);color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.3)}
   .btn.small{font-size:19px;padding:10px 24px}
   .homelink{position:absolute;top:16px;left:18px;font-size:16px;font-weight:700;color:#fff;background:rgba(255,255,255,.12);padding:10px 18px;border-radius:999px;text-decoration:none}
+.fs-toggle{display:flex;align-items:center;justify-content:center}
+  .fs-toggle svg{width:24px;height:24px}
+  .fs-toggle .i-off{display:none}
+  .fs-toggle.on .i-on{display:none}
+  .fs-toggle.on .i-off{display:block}
+  .fsicon{position:absolute;top:16px;right:18px;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.9);color:#2a1a6e;box-shadow:0 4px 0 rgba(0,0,0,.25);z-index:3}
+  .fsicon:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .iconbtn.fs-toggle{width:46px;padding:0}
   .credit{position:absolute;bottom:12px;right:18px;font-size:13px;color:#9fb0ee;background:none;text-decoration:underline dotted}
 
   /* ---------- 게임 화면 ---------- */
@@ -141,6 +149,7 @@
 <!-- 시작 화면 -->
 <section class="screen on" id="start">
   <a class="homelink" href="../">← 수업 게임 모음</a>
+  <button class="fsicon fs-toggle" onclick="toggleFull()" title="전체 화면" aria-label="전체 화면"><svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
   <div class="title">내 <b>행성</b>을 찾아라!</div>
   <div class="subtitle">6학년 2학기 수학 · 5. 원의 둘레와 넓이 · 수학 놀이에 풍덩</div>
   <div class="players">
@@ -166,7 +175,7 @@
     <div class="pcards" id="pcards"></div>
     <button class="iconbtn" onclick="openRules()">놀이 방법</button>
     <button class="iconbtn" id="soundBtn" onclick="toggleSound()">소리 켬</button>
-    <button class="iconbtn" id="fsBtn" onclick="toggleFull()">전체 화면</button>
+    <button class="iconbtn fs-toggle" id="fsBtn" onclick="toggleFull()" title="전체 화면" aria-label="전체 화면"><svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg></button>
     <button class="iconbtn" onclick="confirmEnd()">끝내기</button>
   </div>
   <div class="board-wrap" id="boardWrap">
@@ -259,8 +268,9 @@
 /* =========================================================
    내 행성을 찾아라!  — 만든이 푸르이든
    ========================================================= */
-const VERSION = 'v1.11';
+const VERSION = 'v1.12';
 const CHANGELOG = [
+  ['v1.12','2026-12-17','전체 화면 아이콘 추가(시작 화면 오른쪽 위, 게임 중 위쪽 바)'],
   ['v1.11','2026-11-25','게임 중 \'처음으로\' 버튼, 시작 화면에 \'수업 게임 모음\'으로 가는 버튼 추가'],
   ['v1.1','2026-11-25','가위바위보 대신 무작위로 순서 정하기, 태블릿 터치 개선(출발 자리 이동·짧게 끌어도 최대 힘·두 손가락 무시·전체 화면 버튼), 끝내기 확인 창'],
   ['v1.0','2026-11-25','첫 공개: 말 튕기기, 교과서 행성 11개·무작위 행성, 계산기, 가위바위보 순서 정하기'],
@@ -852,10 +862,11 @@ function toggleFull(){
   else{ const f=el.requestFullscreen||el.webkitRequestFullscreen; if(f) f.call(el); }
 }
 ['fullscreenchange','webkitfullscreenchange'].forEach(ev=>document.addEventListener(ev,()=>{
-  $('fsBtn').textContent=(document.fullscreenElement||document.webkitFullscreenElement)?'전체 화면 끄기':'전체 화면';
+  const on=!!(document.fullscreenElement||document.webkitFullscreenElement);
+  document.querySelectorAll('.fs-toggle').forEach(b=>{b.classList.toggle('on',on);b.title=on?'전체 화면 끄기':'전체 화면';});
   setTimeout(resize,150);
 }));
-if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)) $('fsBtn').style.display='none';
+if(!(document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)) document.querySelectorAll('.fs-toggle').forEach(b=>b.style.display='none');
 function endGame(){
   S.over=true; renderCards();
   const [a,b]=S.players;

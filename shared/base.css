@@ -98,3 +98,13 @@ button:disabled{cursor:default}
 .dice i.on{background:#22264a}
 .dice.rolling{animation:roll .5s linear infinite}
 @keyframes roll{0%{transform:rotate(0)}25%{transform:rotate(12deg) translateY(-6px)}50%{transform:rotate(0)}75%{transform:rotate(-12deg) translateY(-6px)}100%{transform:rotate(0)}}
+
+/* 전체 화면 아이콘 버튼 (시작 화면 오른쪽 위 + 게임 중 위쪽 바) */
+.fs-toggle{display:flex;align-items:center;justify-content:center}
+.fs-toggle svg{width:24px;height:24px}
+.fs-toggle .i-off{display:none}
+.fs-toggle.on .i-on{display:none}
+.fs-toggle.on .i-off{display:block}
+.fsicon{position:absolute;top:16px;right:18px;width:52px;height:52px;border-radius:16px;background:rgba(255,255,255,.9);color:#4a3a2a;box-shadow:0 4px 0 rgba(0,0,0,.18);z-index:3}
+.fsicon:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.18)}
+.iconbtn.fs-toggle{width:46px;padding:0}

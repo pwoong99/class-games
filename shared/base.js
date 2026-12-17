@@ -29,6 +29,8 @@ function ro(n) { const last = String(n).replace(/[^0-9]/g, '').slice(-1); return
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const Base = { cfg: null };
+const FS_ICON = '<svg class="i-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><svg class="i-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+const isFull = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
 
 /* ---------- 화면·창 ---------- */
 function show(id) { document.querySelectorAll('.screen').forEach((s) => s.classList.toggle('on', s.id === id)); if (Base.cfg && Base.cfg.onShow) Base.cfg.onShow(id); }
@@ -215,7 +217,7 @@ Base.init = function (cfg) {
     <div class="pcards" id="pcards"></div>
     <button class="iconbtn" onclick="openM('rulesModal')">놀이 방법</button>
     <button class="iconbtn" id="soundBtn" onclick="toggleSound()">소리 켬</button>
-    <button class="iconbtn" id="fsBtn" onclick="toggleFull()">전체 화면</button>
+    <button class="iconbtn fs-toggle" id="fsBtn" onclick="toggleFull()" title="전체 화면" aria-label="전체 화면">${FS_ICON}</button>
     <button class="iconbtn" onclick="confirmEnd()">끝내기</button>`;
   $('game').prepend(tb);
   // 공통 창들
@@ -244,10 +246,15 @@ Base.init = function (cfg) {
   document.body.append(...wrap.children);
   document.querySelectorAll('.ver').forEach((e) => (e.textContent = cfg.version));
   ['fullscreenchange', 'webkitfullscreenchange'].forEach((ev) => document.addEventListener(ev, () => {
-    $('fsBtn').textContent = (document.fullscreenElement || document.webkitFullscreenElement) ? '전체 화면 끄기' : '전체 화면';
+    document.querySelectorAll('.fs-toggle').forEach((b) => { b.classList.toggle('on', isFull()); b.title = isFull() ? '전체 화면 끄기' : '전체 화면'; });
     cfg.onResize && setTimeout(cfg.onResize, 150);
   }));
-  if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) $('fsBtn').style.display = 'none';
+  // 시작 화면 오른쪽 위 전체 화면 아이콘
+  const fsStart = document.createElement('button');
+  fsStart.className = 'fsicon fs-toggle'; fsStart.title = '전체 화면'; fsStart.setAttribute('aria-label', '전체 화면');
+  fsStart.innerHTML = FS_ICON; fsStart.onclick = toggleFull;
+  $('start').appendChild(fsStart);
+  if (!(document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen)) document.querySelectorAll('.fs-toggle').forEach((b) => (b.style.display = 'none'));
   buildChips(); drawBgStars();
   window.addEventListener('resize', () => { drawBgStars(); cfg.onResize && cfg.onResize(); });
 };

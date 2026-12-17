@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>누가 더 클까?</title>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/base.css?v=1.0">
+<link rel="stylesheet" href="../shared/base.css?v=1.01">
 <style>
   :root{--accent:#ff922b;--accent-ink:#fff;--ink:#c2410c}
   body{background:#f6c77a;background-image:linear-gradient(45deg,rgba(255,255,255,.18) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.18) 75%),linear-gradient(45deg,rgba(255,255,255,.18) 25%,transparent 25%,transparent 75%,rgba(255,255,255,.18) 75%);background-size:60px 60px;background-position:0 0,30px 30px;color:#4a2c0a}
@@ -144,13 +144,13 @@
   </div>
 </div>
 
-<script src="../shared/base.js?v=1.0"></script>
+<script src="../shared/base.js?v=1.01"></script>
 <script>
 /* =========================================================
    누가 더 클까? — 6-2 분수의 나눗셈 (만든이 푸르이든)
    ========================================================= */
-const VERSION = 'v1.0';
-const CHANGELOG = [['v1.0', '2026-12-15', '첫 공개: 수 카드 뽑아 분수의 나눗셈 식 채우기, 직접 계산, 결과 비교, 대분수·더 작은 사람 이기기 설정']];
+const VERSION = 'v1.01';
+const CHANGELOG = [['v1.01', '2026-12-17', '전체 화면 아이콘 추가(시작 화면 오른쪽 위, 게임 중 위쪽 바)'], ['v1.0', '2026-12-15', '첫 공개: 수 카드 뽑아 분수의 나눗셈 식 채우기, 직접 계산, 결과 비교, 대분수·더 작은 사람 이기기 설정']];
 const F = { win: 'big', shape: 'simple', rounds: 4, round: 1, starter: 0, slots: [[], []], card: null, phase: 'wait', ans: [null, null], ansIdx: 0, fields: ['', '', ''], focus: 1 };
 
 // 칸 번호: 분수 ÷ 분수 → [가분자, 가분모, 나분자, 나분모] / 대분수 → [가자연수, 가분자, 가분모, 나자연수, 나분자, 나분모]

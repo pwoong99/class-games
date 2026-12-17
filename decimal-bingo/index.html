@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>나눗셈 빙고 놀이</title>
 <link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../shared/base.css?v=1.0">
+<link rel="stylesheet" href="../shared/base.css?v=1.01">
 <style>
   :root{--accent:#ffd43b;--accent-ink:#5a3b00;--ink:#e8590c}
   body{background:linear-gradient(180deg,#7cc7ef 0%,#a5dcf3 25%,#8fd46a 25%,#5fb548 100%)}
@@ -115,13 +115,13 @@
   </div>
 </div>
 
-<script src="../shared/base.js?v=1.0"></script>
+<script src="../shared/base.js?v=1.01"></script>
 <script>
 /* =========================================================
    나눗셈 빙고 놀이 — 6-2 소수의 나눗셈 (만든이 푸르이든)
    ========================================================= */
-const VERSION = 'v1.0';
-const CHANGELOG = [['v1.0', '2026-12-15', '첫 공개: 주사위로 말 이동, 소수의 나눗셈 몫 구하기, 4×4 빙고, 특별 칸(2칸 뛰기·한번 쉬기·돌아가기)']];
+const VERSION = 'v1.01';
+const CHANGELOG = [['v1.01', '2026-12-17', '전체 화면 아이콘 추가(시작 화면 오른쪽 위, 게임 중 위쪽 바)'], ['v1.0', '2026-12-15', '첫 공개: 주사위로 말 이동, 소수의 나눗셈 몫 구하기, 4×4 빙고, 특별 칸(2칸 뛰기·한번 쉬기·돌아가기)']];
 // 교과서 길 순서(출발 다음 칸부터). 문제는 [나누어지는 수, 나누는 수], 특별 칸은 글자
 const BOOK = [
   [61, 2.44], [63, 4.5], [1.75, 0.5], [4.37, 2.3], [6.3, 0.7], [13.5, 2.5], [9.75, 0.75], [8.75, 0.25], [3.6, 0.2], [22.4, 1.6],
