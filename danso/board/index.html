@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>손가락 단소 — TV 악보</title>
+<style>
+  :root{--bg:#f6f1e7;--ink:#2b2a26;--sub:#7a7468;--accent:#2f6f5e;--closed:#c8553d;--cur:#3a8fd9}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:var(--bg);color:var(--ink);font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif}
+  button,select,input,textarea{font-family:inherit}
+  button{cursor:pointer}
+  body{display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;gap:1vw;padding:1.6vh 2vw;background:#fff;box-shadow:0 .3vh 1vh rgba(0,0,0,.06);flex-wrap:wrap}
+  header h1{font-size:2.6vh;white-space:nowrap;margin-right:.6vw}
+  header h1 small{font-size:1.5vh;color:var(--sub);font-weight:500}
+  select{font-size:2vh;padding:.8vh 1vw;border-radius:.8vw;border:2px solid #d9cfbb;background:#fff;font-weight:700;max-width:24vw}
+  .btn{border:none;border-radius:.8vw;padding:1vh 1vw;font-size:1.8vh;font-weight:800;background:#e7dfcf;color:var(--ink);white-space:nowrap}
+  .btn.main{background:var(--accent);color:#fff}
+  .btn.warm{background:#b35a2c;color:#fff}
+  .btn.on{outline:3px solid var(--accent)}
+  .seg{display:flex;background:#e7dfcf;border-radius:.8vw;padding:.3vh}
+  .seg button{border:none;background:none;padding:.8vh 1vw;font-size:1.8vh;font-weight:800;color:var(--sub);border-radius:.6vw}
+  .seg button.on{background:#fff;color:var(--accent)}
+  .spacer{flex:1}
+
+  #titleRow{display:flex;align-items:baseline;justify-content:space-between;padding:2.4vh 3vw .6vh}
+  #songTitle{font-size:4.4vh;font-weight:900}
+  #now{font-size:2.6vh;color:var(--sub);font-weight:800}
+  #sheet{flex:1;overflow-y:auto;padding:1vh 3vw 4vh;display:flex;flex-direction:column;gap:2.4vh}
+  .row{display:flex;gap:1vw;flex-wrap:wrap}
+  .card{background:#fff;border:4px solid #e2d8c4;border-radius:1.4vw;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:1.4vh .6vw;min-height:20vh;transition:transform .12s,border-color .12s,background .12s}
+  .card .h{font-family:"Noto Serif KR","Batang",serif;font-size:8vh;font-weight:700;line-height:1}
+  .card .k{font-size:3vh;font-weight:900;margin-top:.6vh}
+  .card .len{color:#b9ad95;letter-spacing:.3vw}
+  .card .dots{display:flex;flex-direction:column;gap:.45vh;margin-top:1vh}
+  .card .d{width:1.9vh;height:1.9vh;border-radius:50%;border:2px solid #8a7444}
+  .card .d.c{background:var(--closed);border-color:var(--closed)}
+  .card .d.b{border-style:dashed}
+  body.nodots .card .dots{display:none}
+  .card.cur{border-color:var(--cur);background:#eaf4ff;transform:scale(1.06);box-shadow:0 1vh 2vh rgba(58,143,217,.3)}
+  .card.past{opacity:.45}
+
+  #count{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(246,241,231,.85);font-size:40vh;font-weight:900;color:var(--accent);z-index:5;pointer-events:none}
+  #count.show{display:flex}
+
+  .overlay{position:fixed;inset:0;background:rgba(43,42,38,.5);display:none;align-items:center;justify-content:center;z-index:10}
+  .overlay.show{display:flex}
+  .box{background:#fff;border-radius:1.6vw;padding:3.5vh 3vw;width:min(86vw,110vh);max-height:92vh;overflow-y:auto;display:flex;flex-direction:column;gap:1.6vh}
+  .box h2{font-size:3.4vh}
+  .box label{font-size:2vh;font-weight:800}
+  .box input,.box textarea{font-size:2.2vh;padding:1.2vh 1vw;border:2px solid #d9cfbb;border-radius:.8vw;width:100%}
+  .box textarea{height:20vh;resize:none;line-height:1.6}
+  .help{font-size:1.8vh;color:var(--sub);line-height:1.6;background:#f6f1e7;border-radius:.8vw;padding:1.2vh 1.2vw}
+  .err{color:#c8553d;font-size:1.9vh;font-weight:700;min-height:2.2vh}
+  .btns{display:flex;gap:1vw;justify-content:flex-end;flex-wrap:wrap}
+  .shareWrap{display:flex;gap:3vw;align-items:center}
+  #qr{background:#fff;padding:1.2vh;border:2px solid #e2d8c4;border-radius:1vw;min-width:34vh;min-height:34vh;display:flex;align-items:center;justify-content:center}
+  #qr img,#qr canvas{width:34vh!important;height:34vh!important}
+  #shareText{font-size:2.2vh;line-height:1.7;color:var(--ink)}
+  #shareUrl{font-size:1.5vh;color:var(--sub);word-break:break-all;margin-top:1vh;user-select:text}
+  #toast{position:fixed;left:50%;bottom:5vh;transform:translateX(-50%);background:#2b2a26;color:#fff;padding:1.2vh 2vw;border-radius:999px;font-size:2vh;opacity:0;transition:opacity .3s;z-index:20;pointer-events:none}
+  #toast.on{opacity:1}
+  footer{text-align:center;font-size:1.4vh;color:#a59e8f;padding:.6vh}
+</style>
+</head>
+<body>
+<header>
+  <h1>📺 손가락 단소 <small>TV 악보 · v1.2</small></h1>
+  <select id="songSel"></select>
+  <div class="seg" id="speed">
+    <button data-b="0.85">느리게</button><button data-b="0.65" class="on">보통</button><button data-b="0.5">빠르게</button>
+  </div>
+  <button class="btn" id="dotsBtn">운지 숨기기</button>
+  <div class="spacer"></div>
+  <button class="btn" id="demoBtn">🔊 본보기</button>
+  <button class="btn main" id="playBtn">▶ 함께 연주</button>
+  <button class="btn warm" id="shareBtn">📲 학생에게 보내기</button>
+  <button class="btn" id="editBtn">✎ 악보 만들기</button>
+</header>
+<div id="titleRow"><div id="songTitle"></div><div id="now"></div></div>
+<div id="sheet"></div>
+<footer>만든이: 푸르이든 · 본보기: 단소 소리와 함께 칸이 움직여요 · 함께 연주: 넷 셋 둘 하나 뒤 박자 소리에 맞춰 칸이 움직여요 (스페이스바로 시작·멈춤)</footer>
+<div id="count">4</div>
+
+<div class="overlay" id="shareBox">
+  <div class="box">
+    <h2>📲 학생 태블릿으로 보내기</h2>
+    <div class="shareWrap">
+      <div id="qr"></div>
+      <div>
+        <div id="shareText">학생 태블릿 카메라로 QR을 찍으면<br>이 악보가 <b>손가락 단소</b>에 들어가요.<br><br>들고 모드 → <b>TV 악보 따라 하기</b>에서<br>곡을 고르면 돼요.</div>
+        <div id="shareUrl"></div>
+      </div>
+    </div>
+    <div class="btns">
+      <button class="btn" id="copyBtn">링크 복사</button>
+      <button class="btn main" id="shareClose">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="overlay" id="editor">
+  <div class="box">
+    <h2>✎ 악보 만들기</h2>
+    <label>곡 제목</label>
+    <input id="edTitle" placeholder="예: 우리 반 연습곡 1">
+    <label>율명 (띄어쓰기로 구분)</label>
+    <textarea id="edNotes" placeholder="중 임 무 황 태- / 황 무 임 중--"></textarea>
+    <div class="help">
+      • 쓸 수 있는 율명: <b>중 임 무 황 태 협</b> (한자 仲 林 無 潢 汰 浹도 돼요)<br>
+      • 음 뒤에 <b>-</b>를 붙이면 한 박씩 길어져요: <b>태--</b> = 3박 · <b>/</b> 는 줄 나눔이에요<br>
+      • 이 컴퓨터에 저장돼요. 학생에게는 <b>📲 학생에게 보내기</b>의 QR로 보내요
+    </div>
+    <div class="err" id="edErr"></div>
+    <div class="btns">
+      <button class="btn" id="edDel" style="color:#c8553d">삭제</button>
+      <button class="btn" id="edCancel">닫기</button>
+      <button class="btn main" id="edSave">저장</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="../core.js?v=1.2"></script>
+<script>
+const D=DANSO, $=id=>document.getElementById(id);
+const show=(id,on=true)=>$(id).classList.toggle('show',on);
+function toast(m){ const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),1900); }
+const STUDENT_URL=new URL('../',location.href).href;
+
+let mine=D.loadMine();
+const sharedId=D.importFromHash(mine);
+let song=null, beat=0.65, running=null, timer=null;
+
+function fill(selId){
+  const sel=$('songSel'); sel.innerHTML='';
+  D.allSongs(mine).forEach(s=>{ const o=document.createElement('option'); o.value=s.id; o.textContent=s.title; sel.appendChild(o); });
+  if(selId) sel.value=selId;
+}
+function pick(){
+  stopRun();
+  const s=D.allSongs(mine).find(x=>x.id===$('songSel').value); if(!s) return;
+  song={...s,...D.parseScore(s.text)};
+  $('songTitle').textContent=s.title.replace(/^★ /,'');
+  render(); $('now').textContent=`${song.notes.length}음`;
+}
+function render(){
+  const sheet=$('sheet'); sheet.innerHTML='';
+  let row=document.createElement('div'); row.className='row'; sheet.appendChild(row);
+  song.notes.forEach((n,i)=>{
+    const nn=D.BY_KEY[n.key], c=document.createElement('div');
+    c.className='card'; c.dataset.i=i; c.style.width=(9+7*(n.beats-1))+'vw';
+    c.innerHTML=`<div class="h">${nn.hanja}</div><div class="k">${n.key}${n.beats>1?' <span class="len">'+'—'.repeat(n.beats-1)+'</span>':''}</div>
+      <div class="dots">${nn.holes.map((v,j)=>`<div class="d${v?' c':''}${j===0?' b':''}"></div>`).join('')}</div>`;
+    row.appendChild(c);
+    if(n.br && i<song.notes.length-1){ row=document.createElement('div'); row.className='row'; sheet.appendChild(row); }
+  });
+}
+function mark(i){
+  document.querySelectorAll('.card').forEach(c=>{ const k=+c.dataset.i; c.classList.toggle('cur',k===i); c.classList.toggle('past',k<i); });
+  const c=document.querySelector(`.card[data-i="${i}"]`); if(c) c.scrollIntoView({block:'nearest',behavior:'smooth'});
+}
+function stopRun(){
+  running=null; clearTimeout(timer); D.stop();
+  $('demoBtn').textContent='🔊 본보기'; $('playBtn').textContent='▶ 함께 연주';
+  show('count',false); mark(-1);
+}
+/* withSound: 본보기(소리), 아니면 함께 연주(박자 소리만) */
+function run(kind){
+  if(running===kind){ stopRun(); return; }
+  stopRun(); D.initAudio(); running=kind;
+  $(kind==='demo'?'demoBtn':'playBtn').textContent='■ 멈춤';
+  const go=()=>{
+    let i=0;
+    const step=()=>{
+      if(running!==kind) return;
+      if(i>=song.notes.length){ if(kind==='play') D.chime('win'); stopRun(); return; }
+      const n=song.notes[i]; mark(i);
+      $('now').textContent=`${i+1} / ${song.notes.length}`;
+      if(kind==='demo') D.play(D.BY_KEY[n.key],n.beats*beat*0.92);
+      else for(let b=0;b<n.beats;b++) setTimeout(()=>{ if(running==='play') D.chime('tick'); },b*beat*1000);
+      i++; timer=setTimeout(step,n.beats*beat*1000);
+    };
+    step();
+  };
+  if(kind==='demo'){ go(); return; }
+  /* 함께 연주: 넷 셋 둘 하나 */
+  const cd=$('count'); show('count'); let n=4;
+  const tick=()=>{
+    if(running!==kind) return;
+    if(n===0){ show('count',false); go(); return; }
+    cd.textContent=n; D.chime(n===1?'tickHi':'tick'); n--; timer=setTimeout(tick,beat*1000);
+  };
+  tick();
+}
+$('demoBtn').onclick=()=>run('demo');
+$('playBtn').onclick=()=>run('play');
+$('songSel').onchange=pick;
+document.querySelectorAll('#speed button').forEach(b=>b.onclick=()=>{
+  beat=+b.dataset.b; document.querySelectorAll('#speed button').forEach(x=>x.classList.toggle('on',x===b));
+});
+$('dotsBtn').onclick=()=>{ const off=document.body.classList.toggle('nodots'); $('dotsBtn').textContent=off?'운지 보이기':'운지 숨기기'; };
+
+/* 학생에게 보내기 */
+let shareLink='';
+$('shareBtn').onclick=()=>{
+  if(!song) return;
+  stopRun();
+  const raw=D.allSongs(mine).find(x=>x.id===song.id);
+  shareLink=D.shareUrl(STUDENT_URL,{title:raw.title.replace(/^★ /,''),text:raw.text});
+  const q=$('qr'); q.innerHTML='';
+  if(window.QRCode){ new QRCode(q,{text:shareLink,width:512,height:512,correctLevel:QRCode.CorrectLevel.L}); }
+  else q.textContent='QR을 만들 수 없어요. 링크를 복사해 주세요';
+  $('shareUrl').textContent=shareLink;
+  show('shareBox');
+};
+$('shareClose').onclick=()=>show('shareBox',false);
+$('copyBtn').onclick=async()=>{ try{ await navigator.clipboard.writeText(shareLink); toast('링크를 복사했어요'); }catch(_){ prompt('이 링크를 복사해 주세요',shareLink); } };
+
+/* 악보 만들기 */
+let editingId=null;
+$('editBtn').onclick=()=>{
+  stopRun();
+  const m=mine.find(s=>s.id===$('songSel').value); editingId=m?m.id:null;
+  $('edTitle').value=m?m.title:''; $('edNotes').value=m?m.text:''; $('edErr').textContent='';
+  $('edDel').style.display=m?'':'none'; show('editor');
+};
+$('edCancel').onclick=()=>show('editor',false);
+$('edSave').onclick=()=>{
+  const title=$('edTitle').value.trim(), text=$('edNotes').value.trim();
+  if(!title){ $('edErr').textContent='곡 제목을 써 주세요'; return; }
+  const p=D.parseScore(text);
+  if(p.bad.length){ $('edErr').textContent='알 수 없는 글자: '+p.bad.join(', '); return; }
+  if(!p.notes.length){ $('edErr').textContent='율명을 한 개 이상 써 주세요'; return; }
+  if(editingId) Object.assign(mine.find(s=>s.id===editingId),{title,text});
+  else { editingId='m'+Date.now(); mine.push({id:editingId,title,text}); }
+  if(!D.saveMine(mine)) toast('이 브라우저에는 저장되지 않아요');
+  fill(editingId); pick(); show('editor',false); toast('저장했어요');
+};
+$('edDel').onclick=()=>{
+  if(!editingId||!confirm('이 악보를 지울까요?')) return;
+  mine=mine.filter(s=>s.id!==editingId); D.saveMine(mine); fill(); pick(); show('editor',false);
+};
+document.addEventListener('keydown',e=>{ if(e.code==='Space'&&!/INPUT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); run('play'); } });
+
+fill(sharedId); pick();
+</script>
+</body>
+</html>
