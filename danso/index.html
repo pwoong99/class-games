@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>손가락 단소</title>
+<style>
+  :root{
+    --bg:#f6f1e7; --ink:#2b2a26; --sub:#7a7468; --card:#fff;
+    --bamboo1:#e9d49a; --bamboo2:#d8bd72; --bamboo3:#b99a4e;
+    --hole:#3a2c18; --closed:#c8553d; --accent:#2f6f5e; --ghost:#3a8fd9; --good:#2f9e5b;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--ink);
+    font-family:"Pretendard","Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",sans-serif;
+    touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  button{font-family:inherit;cursor:pointer}
+  #app{height:100%;display:flex;flex-direction:column}
+
+  header{display:flex;align-items:center;justify-content:space-between;padding:1.4vh 3vw .8vh;gap:2vw}
+  header h1{font-size:2.9vh;letter-spacing:-.5px;white-space:nowrap}
+  header h1 small{font-size:1.5vh;color:var(--sub);font-weight:500;margin-left:.5em}
+  .tabs{display:flex;background:#e7dfcf;border-radius:999px;padding:.4vh}
+  .tab{border:none;background:none;border-radius:999px;padding:.8vh 2.6vw;font-size:1.8vh;font-weight:800;color:var(--sub)}
+  .tab.on{background:var(--card);color:var(--accent);box-shadow:0 .2vh .6vh rgba(0,0,0,.1)}
+  .toggles{display:flex;gap:1vw;padding:0 3vw .8vh;justify-content:flex-end;flex-wrap:wrap}
+  .tbtn{border:2px solid var(--accent);background:#fff;color:var(--accent);border-radius:999px;padding:.6vh 2vw;font-size:1.55vh;font-weight:700}
+  .tbtn.on{background:var(--accent);color:#fff}
+
+  /* 악보 영역 */
+  #scoreBar{display:none;padding:0 3vw .8vh}
+  body.score #scoreBar{display:block}
+  .scoreTop{display:flex;gap:1.2vw;align-items:center;margin-bottom:.8vh}
+  .scoreTop select{flex:1;font-size:1.9vh;padding:.8vh 1vw;border-radius:1.2vw;border:2px solid #d9cfbb;background:#fff;font-family:inherit;font-weight:700;color:var(--ink)}
+  .sbtn{border:none;border-radius:1.2vw;padding:.9vh 2vw;font-size:1.7vh;font-weight:800;background:#e7dfcf;color:var(--ink);white-space:nowrap}
+  .sbtn.main{background:var(--accent);color:#fff}
+  #strip{display:flex;gap:.8vw;overflow-x:auto;padding:.6vh .4vw 1vh;scroll-behavior:smooth;touch-action:pan-x}
+  #strip::-webkit-scrollbar{display:none}
+  .sn{flex:0 0 auto;background:#fff;border-radius:1.4vw;border:3px solid #e2d8c4;display:flex;flex-direction:column;align-items:center;justify-content:center;
+    padding:.6vh .6vw;min-height:11vh;transition:transform .15s,border-color .15s,background .15s}
+  .sn .h{font-family:"Noto Serif KR","Batang",serif;font-size:3.4vh;font-weight:700;line-height:1}
+  .sn .k{font-size:1.6vh;font-weight:800;margin-top:.2vh}
+  .sn .mdots{display:flex;flex-direction:column;gap:.2vh;margin-top:.5vh}
+  .sn .md{width:1vh;height:1vh;border-radius:50%;border:1.5px solid #8a7444}
+  .sn .md.c{background:var(--closed);border-color:var(--closed)}
+  .sn .md.b{border-style:dashed}
+  body:not(.hint) .sn .mdots{display:none}
+  .sn.cur{border-color:var(--ghost);transform:scale(1.08);box-shadow:0 .5vh 1.2vh rgba(58,143,217,.3)}
+  .sn.done{background:#e6f4ec;border-color:#bfe3cd;opacity:.75}
+  .sn.wrong{animation:shake .3s}
+  .sbr{flex:0 0 auto;width:3px;background:#d9cfbb;border-radius:2px;margin:1vh .4vw}
+  @keyframes shake{0%,100%{translate:0}25%{translate:-1vw}75%{translate:1vw}}
+  .progress{font-size:1.6vh;color:var(--sub);font-weight:700;white-space:nowrap}
+
+  main{flex:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:stretch;min-height:0;padding:0 2vw}
+
+  /* 왼쪽: 엄지 자리 + 손가락 안내 */
+  .leftCol{position:relative}
+  #thumb{position:absolute;left:1vw;width:min(17vw,12vh);transform:translateY(-50%);
+    border-radius:999px;border:4px dashed #8a7444;background:rgba(255,255,255,.6);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.6vh;color:#6b5420;font-weight:800;font-size:1.7vh;text-align:center;line-height:1.3;
+    transition:background .08s,transform .08s}
+  #thumb .ic{font-size:4vh}
+  #thumb.closed{background:var(--closed);border-color:var(--closed);border-style:solid;color:#fff;transform:translateY(-50%) scale(.96)}
+  #thumb.ghost{box-shadow:0 0 0 .7vh var(--ghost)}
+  .flabel{position:absolute;right:1vw;transform:translateY(-50%);text-align:right;font-size:1.55vh;color:var(--sub);line-height:1.25}
+  .flabel b{display:block;font-size:1.9vh}
+  .flabel.left b{color:#2f5f8f}
+  .flabel.right b{color:#8f5a2f}
+
+  /* 단소 몸통 */
+  .tube{position:relative;width:min(24vw,17vh);height:100%;margin:0 auto;
+    background:linear-gradient(90deg,var(--bamboo3) 0%,var(--bamboo2) 18%,var(--bamboo1) 45%,var(--bamboo2) 80%,var(--bamboo3) 100%);
+    border-radius:4vw 4vw 2vw 2vw;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08),0 1vh 2.5vh rgba(80,60,20,.25)}
+  .node{position:absolute;left:0;right:0;height:.8vh;background:rgba(120,90,30,.35)}
+  .mouth{position:absolute;top:0;left:50%;transform:translateX(-50%);width:42%;height:3.6vh;
+    background:var(--bg);border-radius:0 0 50% 50%/0 0 100% 100%;box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)}
+  .hole{position:absolute;left:50%;transform:translate(-50%,-50%);width:min(15vw,9.5vh);height:min(15vw,9.5vh);
+    border-radius:50%;display:flex;align-items:center;justify-content:center;
+    background:radial-gradient(circle at 50% 45%,#120c05 0%,var(--hole) 55%,#5a4422 100%);
+    box-shadow:inset 0 .6vh 1.2vh rgba(0,0,0,.6),0 0 0 .45vh rgba(255,255,255,.35);transition:transform .06s}
+  .hole::after{content:attr(data-num);color:rgba(255,255,255,.55);font-size:2.2vh;font-weight:800}
+  .hole.back{width:min(9vw,6vh);height:min(9vw,6vh);background:transparent;border:3px dashed #6b5420;box-shadow:none}
+  .hole.back::after{content:"뒤";color:#6b5420;font-size:1.6vh}
+  .hole.closed{background:radial-gradient(circle at 40% 35%,#ffb39f 0%,var(--closed) 60%,#8f3322 100%);
+    transform:translate(-50%,-50%) scale(.94);box-shadow:0 0 0 .5vh rgba(200,85,61,.35)}
+  .hole.back.closed{border:3px solid var(--closed)}
+  .hole.back.closed::after{color:#fff}
+  .hole.closed::after{color:#fff}
+  .hole.ghost{box-shadow:0 0 0 .7vh var(--ghost),inset 0 .6vh 1.2vh rgba(0,0,0,.6)}
+  .hole.back.ghost{box-shadow:0 0 0 .6vh var(--ghost)}
+
+  /* 오른쪽: 음 표시 + 후~ 버튼 */
+  .panel{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4vh;padding-left:1vw}
+  .noteBox{width:100%;max-width:30vw;padding:2vh 0;background:#fff;border-radius:3vw;
+    box-shadow:0 .8vh 2vh rgba(0,0,0,.08);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:transform .12s,background .2s}
+  .noteBox.ring{transform:scale(1.05)}
+  .noteBox.ok{background:#e6f4ec}
+  .noteBox.no{background:#fde8e3}
+  .hanja{font-size:9vh;line-height:1;font-family:"Noto Serif KR","Batang",serif;font-weight:700}
+  .hangul{font-size:3.6vh;font-weight:800;margin-top:.5vh}
+  .west{font-size:1.8vh;color:var(--sub);margin-top:.3vh}
+  .noteBox.bad .hanja{font-size:5.5vh;color:#b9b2a3}
+  .status{font-size:1.75vh;color:var(--sub);text-align:center;min-height:4.6vh;line-height:1.35}
+  .wave{font-size:2.6vh;height:3vh;color:var(--accent);opacity:0;transition:opacity .2s}
+  .wave.on{opacity:1}
+  #blow{width:100%;max-width:30vw;border:none;border-radius:999px;background:#fff;border:3px solid var(--accent);color:var(--accent);
+    font-size:2.2vh;font-weight:900;padding:1.6vh 0;touch-action:none}
+  #blow:active,#blow.press{background:var(--accent);color:#fff}
+  #blow small{display:block;font-size:1.3vh;font-weight:600;opacity:.8}
+
+  /* 운지표 */
+  footer{padding:1vh 3vw 1.6vh}
+  #chart{display:flex;justify-content:center;gap:2vw}
+  #chart.hidden{display:none}
+  .mini{display:flex;flex-direction:column;align-items:center;gap:.35vh;background:#fff;border-radius:1.6vw;padding:.7vh 1.5vw;
+    box-shadow:0 .4vh 1vh rgba(0,0,0,.06);border:2px solid transparent}
+  .mini.match{border-color:var(--accent)}
+  .mini .nm{font-size:1.8vh;font-weight:800}
+  .mini .dots{display:flex;flex-direction:column;gap:.3vh}
+  .mini .d{width:1.3vh;height:1.3vh;border-radius:50%;border:2px solid #6b5420}
+  .mini .d.c{background:var(--closed);border-color:var(--closed)}
+  .mini .d.b{border-style:dashed}
+  .credit{text-align:center;font-size:1.25vh;color:#a59e8f;margin-top:.8vh}
+
+  /* 오버레이 */
+  .overlay{position:fixed;inset:0;background:rgba(246,241,231,.97);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2.4vh;z-index:10;text-align:center;padding:6vw}
+  .overlay h2{font-size:4vh}
+  .overlay p{font-size:2vh;color:var(--sub);line-height:1.6}
+  .startBtn{background:var(--accent);color:#fff;border:none;border-radius:999px;font-size:2.6vh;font-weight:800;padding:1.8vh 9vw}
+  #rotate{display:none}
+  @media (orientation:landscape){ #rotate{display:flex} }
+  #result{display:none}
+  #result .stars{font-size:7vh;letter-spacing:1vw}
+  #result .big{font-size:2.4vh;color:var(--ink);font-weight:700;line-height:1.7}
+  .rowBtns{display:flex;gap:2vw}
+
+  /* 악보 만들기 */
+  #editor{display:none;justify-content:flex-start;padding-top:6vh;text-align:left;align-items:stretch}
+  #editor .box{background:#fff;border-radius:2vw;padding:3vh 4vw;display:flex;flex-direction:column;gap:1.4vh;box-shadow:0 1vh 3vh rgba(0,0,0,.1)}
+  #editor h2{font-size:3vh}
+  #editor label{font-size:1.8vh;font-weight:800}
+  #editor input,#editor textarea{font-family:inherit;font-size:2vh;padding:1.2vh 1.5vw;border:2px solid #d9cfbb;border-radius:1.2vw;width:100%;
+    -webkit-user-select:text;user-select:text;touch-action:auto}
+  #editor textarea{height:18vh;resize:none;line-height:1.6}
+  #editor .help{font-size:1.6vh;color:var(--sub);line-height:1.6;background:#f6f1e7;border-radius:1.2vw;padding:1.2vh 1.5vw}
+  #editor .err{color:#c8553d;font-size:1.7vh;font-weight:700;min-height:2vh}
+  #editor .rowBtns{justify-content:flex-end;flex-wrap:wrap}
+  #toast{position:fixed;left:50%;bottom:6vh;transform:translateX(-50%);background:#2b2a26;color:#fff;padding:1.2vh 3vw;border-radius:999px;font-size:1.8vh;opacity:0;transition:opacity .3s;z-index:30;pointer-events:none}
+  #toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div id="app">
+  <header>
+    <h1>🎋 손가락 단소 <small id="verBtn" style="text-decoration:underline;cursor:pointer;padding:.5vh .4vw">v1.1</small></h1>
+    <div class="tabs">
+      <button class="tab on" data-mode="free">자유 연주</button>
+      <button class="tab" data-mode="score">악보 연주</button>
+    </div>
+  </header>
+  <div class="toggles">
+    <button class="tbtn" id="hintBtn">손가락 힌트</button>
+    <button class="tbtn" id="modeBtn">누를 때도 소리</button>
+    <button class="tbtn on" id="chartBtn">운지표</button>
+  </div>
+
+  <div id="scoreBar">
+    <div class="scoreTop">
+      <select id="songSel"></select>
+      <button class="sbtn" id="demoBtn">▶ 본보기</button>
+      <button class="sbtn main" id="restartBtn">↺ 처음부터</button>
+      <button class="sbtn" id="editBtn">✎ 악보 만들기</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:1vw">
+      <div id="strip" style="flex:1"></div>
+      <div class="progress" id="progress"></div>
+    </div>
+  </div>
+
+  <main>
+    <div class="leftCol" id="leftCol">
+      <div id="thumb"><span class="ic">👍</span>엄지<br>(뒷구멍)</div>
+    </div>
+    <div class="tube" id="tube"><div class="mouth"></div></div>
+    <div class="panel">
+      <div class="wave" id="wave">〰 〰 〰</div>
+      <div class="noteBox bad" id="noteBox">
+        <div class="hanja" id="hanja">?</div>
+        <div class="hangul" id="hangul">&nbsp;</div>
+        <div class="west" id="west">&nbsp;</div>
+      </div>
+      <div class="status" id="status">구멍을 막았다가<br>손가락을 떼 보세요</div>
+      <button id="blow">후~ 다시 불기<small>같은 음을 한 번 더</small></button>
+    </div>
+  </main>
+
+  <footer>
+    <div id="chart"></div>
+    <div class="credit">만든이: 푸르이든</div>
+  </footer>
+</div>
+
+<div class="overlay" id="start">
+  <h2>🎋 손가락 단소</h2>
+  <p>태블릿을 <b>세로로</b> 두고 단소라고 생각해요.<br>
+  구멍을 <b>누르면 막히고</b>, 손가락을 <b>떼면</b> 그 운지의 소리가 나요.<br><br>
+  뒷구멍(1공)은 진짜 단소처럼 <b>왼손 엄지</b>로 막아요.<br>
+  화면 왼쪽의 <b>👍 엄지 자리</b>에 엄지를 올려 두세요.<br>
+  검지·중지는 2·3공, 오른손은 4·5공이에요.</p>
+  <button class="startBtn" id="startBtn">시작하기</button>
+</div>
+<div class="overlay" id="rotate">
+  <h2>📱 태블릿을 세로로 돌려 주세요</h2>
+  <p>단소처럼 세로로 두어야 구멍이 제자리에 와요.</p>
+</div>
+<div class="overlay" id="result">
+  <h2 id="resTitle">다 불었어요!</h2>
+  <div class="stars" id="resStars">★★★</div>
+  <div class="big" id="resText"></div>
+  <div class="rowBtns">
+    <button class="startBtn" id="againBtn">다시 하기</button>
+    <button class="startBtn" style="background:#8a7444" id="closeResBtn">닫기</button>
+  </div>
+</div>
+<div class="overlay" id="editor">
+  <div class="box">
+    <h2>✎ 악보 만들기</h2>
+    <label>곡 제목</label>
+    <input id="edTitle" placeholder="예: 우리 반 연습곡 1">
+    <label>율명 (띄어쓰기로 구분)</label>
+    <textarea id="edNotes" placeholder="중 임 무 황 태- / 황 무 임 중--"></textarea>
+    <div class="help">
+      • 쓸 수 있는 율명: <b>중 임 무 황 태 협</b> (한자 仲 林 無 潢 汰 浹도 돼요)<br>
+      • 음 뒤에 <b>-</b>를 붙이면 한 박씩 길어져요: <b>태--</b> = 3박<br>
+      • <b>/</b> 는 줄 나눔(장단 구분)이에요<br>
+      • 저장하면 이 태블릿에 남고, <b>링크 복사</b>로 다른 태블릿에도 보낼 수 있어요
+    </div>
+    <div class="err" id="edErr"></div>
+    <div class="rowBtns">
+      <button class="sbtn" id="edDel" style="color:#c8553d">삭제</button>
+      <button class="sbtn" id="edLink">링크 복사</button>
+      <button class="sbtn" id="edCancel">닫기</button>
+      <button class="sbtn main" id="edSave">저장</button>
+    </div>
+  </div>
+</div>
+<div class="overlay" id="verBox" style="display:none">
+  <div style="background:#fff;border-radius:2vw;padding:3vh 5vw;max-width:80vw;text-align:left;box-shadow:0 1vh 3vh rgba(0,0,0,.1)">
+    <h2 style="font-size:3vh;margin-bottom:1.5vh">📝 바뀐 점</h2>
+    <div id="verList" style="font-size:1.9vh;line-height:1.7;color:#2b2a26"></div>
+    <div style="text-align:right;margin-top:2vh"><button class="sbtn main" id="verClose">닫기</button></div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script>
+/* ===== 운지 데이터 (1공=뒷구멍, 2~5공=앞구멍) ===== */
+const NOTES = [
+  { key:'협', hanja:'浹', west:'파 (낮은 음)', holes:[1,1,1,1,1], freq:369.99 },
+  { key:'중', hanja:'仲', west:'솔', holes:[1,1,1,1,0], freq:415.30 },
+  { key:'임', hanja:'林', west:'라', holes:[1,1,1,0,0], freq:466.16 },
+  { key:'무', hanja:'無', west:'도', holes:[1,1,0,0,0], freq:554.37 },
+  { key:'황', hanja:'潢', west:'레', holes:[1,0,0,0,0], freq:622.25 },
+  { key:'태', hanja:'汰', west:'미', holes:[0,0,0,0,0], freq:698.46 },
+];
+const BY_KEY = Object.fromEntries(NOTES.map(n=>[n.key,n]));
+const HANJA_TO_KEY = Object.fromEntries(NOTES.map(n=>[n.hanja,n.key]));
+const CHART_KEYS = ['중','임','무','황','태','협'];
+
+/* ===== 기본 연습곡 (교과서 곡은 여기에 추가) ===== */
+const BUILTIN = [
+  { id:'b1', title:'[연습1] 중·임 주고받기', text:'중 임 중 임 / 중 임 중-' },
+  { id:'b2', title:'[연습2] 계단 올라가기', text:'중 임 무 황 / 태---' },
+  { id:'b3', title:'[연습3] 계단 내려가기', text:'태 황 무 임 / 중---' },
+  { id:'b4', title:'[연습4] 오르고 내리기', text:'중 임 무 황 태- / 황 무 임 중--' },
+  { id:'b5', title:'[연습5] 엄지 떼기 (황·태)', text:'황 태 황 태 / 무 황 태-' },
+  { id:'b6', title:'[연습6] 건너뛰기', text:'중 무 임 황 / 무 태 황- / 무 임 중--' },
+  { id:'b7', title:'[연습7] 낮은 협까지', text:'임 중 협- / 중 임 무- / 임 중 협--' },
+  { id:'b8', title:'[연습8] 같은 음 두 번 (후~ 버튼)', text:'임 임 무 무 / 황 황 태-' },
+];
+
+/* 구멍 위치(단소 높이 대비 %) */
+const HOLE_POS = [17, 37, 51, 69, 83];
+const FINGER_INFO = [
+  null,
+  { side:'left',  hand:'왼손', name:'검지' },
+  { side:'left',  hand:'왼손', name:'중지' },
+  { side:'right', hand:'오른손', name:'' },
+  { side:'right', hand:'오른손', name:'' },
+];
+
+const $=id=>document.getElementById(id);
+const tube=$('tube'), leftCol=$('leftCol'), thumb=$('thumb');
+const state=[0,0,0,0,0];
+const touching=[new Set(),new Set(),new Set(),new Set(),new Set()];
+let soundOnPress=false, mode='free', settleT=null, lastAction='release';
+
+[9, 27, 60, 93].forEach(p=>{ const n=document.createElement('div'); n.className='node'; n.style.top=p+'%'; tube.appendChild(n); });
+
+function bindPress(el,i){
+  el.addEventListener('pointerdown',e=>{
+    e.preventDefault();
+    touching[i].add(e.pointerId);
+    setHole(i,true);
+  });
+}
+const holeEls=HOLE_POS.map((p,i)=>{
+  const h=document.createElement('div');
+  h.className='hole'+(i===0?' back':'');
+  h.style.top=p+'%'; h.dataset.num=i+1;
+  bindPress(h,i); tube.appendChild(h);
+  if(FINGER_INFO[i]){
+    const f=document.createElement('div');
+    f.className='flabel '+FINGER_INFO[i].side; f.style.top=p+'%';
+    f.innerHTML=`<b>${i+1}공</b>${FINGER_INFO[i].hand}${FINGER_INFO[i].name?' '+FINGER_INFO[i].name:''}`;
+    leftCol.appendChild(f);
+  }
+  return h;
+});
+/* 엄지 자리: 1공(뒷구멍)과 같은 역할 */
+thumb.style.top='24%'; thumb.style.height='min(30vh,26vw)';
+bindPress(thumb,0);
+
+function release(e){
+  touching.forEach((set,i)=>{ if(set.delete(e.pointerId) && set.size===0) setHole(i,false); });
+}
+window.addEventListener('pointerup',release);
+window.addEventListener('pointercancel',release);
+document.addEventListener('contextmenu',e=>e.preventDefault());
+
+function setHole(i,closed){
+  const v=closed?1:0;
+  if(state[i]===v) return;
+  state[i]=v;
+  holeEls[i].classList.toggle('closed',closed);
+  if(i===0) thumb.classList.toggle('closed',closed);
+  lastAction=closed?'press':'release';
+  // 누르면 바로 소리 멈춤 (자유 연주 기본 방식)
+  if(closed && mode==='free' && !soundOnPress) stopSound();
+  // 손가락 여러 개가 동시에 움직일 때를 위해 잠깐 기다렸다가 판정
+  clearTimeout(settleT);
+  settleT=setTimeout(settle,70);
+}
+
+function findNote(){ return NOTES.find(n=>n.holes.every((v,i)=>v===state[i]))||null; }
+
+function settle(){
+  if(demoing) return;
+  const note=findNote();
+  showNote(note);
+  if(mode==='free'){
+    if(lastAction==='release' || soundOnPress){
+      if(note) play(note); else if(lastAction==='release'){ stopSound(); buzz(); }
+    }
+  }else{
+    if(note){ play(note); judge(note); }
+    else { stopSound(); if(lastAction==='release') buzz(); }
+  }
+}
+
+/* ===== 음 표시 ===== */
+const noteBox=$('noteBox'), hanjaEl=$('hanja'), hangulEl=$('hangul'), westEl=$('west'), statusEl=$('status'), wave=$('wave');
+function showNote(note){
+  document.querySelectorAll('.mini').forEach(m=>m.classList.toggle('match',!!note&&m.dataset.key===note.key));
+  if(note){
+    noteBox.classList.remove('bad');
+    hanjaEl.textContent=note.hanja; hangulEl.textContent=note.key; westEl.textContent=note.west;
+    if(mode==='free') statusEl.innerHTML = note.key==='협'?'모두 막으면 가장 낮은 <b>협</b>이에요':'';
+  }else{
+    noteBox.classList.add('bad');
+    hanjaEl.textContent='?'; hangulEl.innerHTML='&nbsp;'; westEl.innerHTML='&nbsp;';
+    statusEl.innerHTML='이 운지로는 소리가 고르지 않아요.<br>위에서부터 차례로 막혔는지 봐요';
+  }
+}
+function flash(cls){ noteBox.classList.remove('ok','no'); void noteBox.offsetWidth; noteBox.classList.add(cls); setTimeout(()=>noteBox.classList.remove(cls),450); }
+
+/* ===== 소리 (합성 단소 음색) ===== */
+let ctx=null, cur=null, noiseBuf=null;
+function initAudio(){
+  if(ctx) return;
+  ctx=new (window.AudioContext||window.webkitAudioContext)();
+  const len=ctx.sampleRate*2; noiseBuf=ctx.createBuffer(1,len,ctx.sampleRate);
+  const d=noiseBuf.getChannelData(0); for(let i=0;i<len;i++) d[i]=Math.random()*2-1;
+}
+function stopSound(){
+  if(!cur||!ctx) return;
+  const t=ctx.currentTime,{master,nodes}=cur;
+  master.gain.cancelScheduledValues(t); master.gain.setValueAtTime(master.gain.value,t);
+  master.gain.linearRampToValueAtTime(0,t+0.05);
+  nodes.forEach(n=>{try{n.stop(t+0.1);}catch(_){}});
+  cur=null; wave.classList.remove('on');
+}
+function play(note,dur=1.6){
+  if(!ctx) return;
+  if(ctx.state==='suspended') ctx.resume();
+  stopSound();
+  const t=ctx.currentTime, rel=Math.min(0.5,dur*0.3);
+  const master=ctx.createGain(); master.gain.value=0; master.connect(ctx.destination);
+  master.gain.linearRampToValueAtTime(0.5,t+0.06);
+  master.gain.setValueAtTime(0.5,t+dur-rel);
+  master.gain.linearRampToValueAtTime(0,t+dur);
+  const lfo=ctx.createOscillator(); lfo.frequency.value=5;
+  const lfoGain=ctx.createGain(); lfoGain.gain.setValueAtTime(0,t); lfoGain.gain.linearRampToValueAtTime(note.freq*0.006,t+0.6);
+  lfo.connect(lfoGain);
+  const mk=(type,mul,gain)=>{ const o=ctx.createOscillator(); o.type=type; o.frequency.value=note.freq*mul; lfoGain.connect(o.frequency);
+    const g=ctx.createGain(); g.gain.value=gain; o.connect(g).connect(master); return o; };
+  const o1=mk('sine',1,0.75), o2=mk('sine',2,0.12), o3=mk('triangle',3,0.04);
+  const nz=ctx.createBufferSource(); nz.buffer=noiseBuf; nz.loop=true;
+  const bp=ctx.createBiquadFilter(); bp.type='bandpass'; bp.frequency.value=note.freq*2; bp.Q.value=1.2;
+  const ng=ctx.createGain(); ng.gain.setValueAtTime(0.18,t); ng.gain.linearRampToValueAtTime(0.05,t+0.25);
+  nz.connect(bp).connect(ng).connect(master);
+  const nodes=[o1,o2,o3,lfo,nz];
+  nodes.forEach(n=>{n.start(t); n.stop(t+dur+0.05);});
+  cur={master,nodes}; wave.classList.add('on');
+  noteBox.classList.add('ring'); setTimeout(()=>noteBox.classList.remove('ring'),140);
+  const me=cur; setTimeout(()=>{ if(cur===me){cur=null; wave.classList.remove('on');} },dur*1000);
+}
+function buzz(){
+  if(!ctx) return;
+  const t=ctx.currentTime,o=ctx.createOscillator(),g=ctx.createGain();
+  o.type='sawtooth'; o.frequency.value=140; g.gain.value=0.08; g.gain.linearRampToValueAtTime(0,t+0.15);
+  o.connect(g).connect(ctx.destination); o.start(t); o.stop(t+0.16);
+}
+
+/* 후~ 다시 불기: 지금 운지 그대로 한 번 더 */
+const blow=$('blow');
+blow.addEventListener('pointerdown',e=>{
+  e.preventDefault(); if(demoing) return;
+  blow.classList.add('press'); setTimeout(()=>blow.classList.remove('press'),150);
+  const note=findNote(); showNote(note);
+  if(!note){ buzz(); return; }
+  play(note); if(mode==='score') judge(note);
+});
+
+/* ===== 운지표 ===== */
+const chart=$('chart');
+function dotsHtml(holes,cls){ return holes.map((v,i)=>`<div class="${cls}${v?' c':''}${i===0?' b':''}"></div>`).join(''); }
+CHART_KEYS.forEach(k=>{
+  const n=BY_KEY[k], m=document.createElement('div'); m.className='mini'; m.dataset.key=k;
+  m.innerHTML=`<div class="nm">${n.hanja} ${k}</div><div class="dots">${dotsHtml(n.holes,'d')}</div>`;
+  chart.appendChild(m);
+});
+
+/* ===== 손가락 힌트 (파란 테두리) ===== */
+let hintOn=false;
+function setGhost(holes){
+  holeEls.forEach((h,i)=>h.classList.toggle('ghost',!!(holes&&holes[i])));
+  thumb.classList.toggle('ghost',!!(holes&&holes[0]));
+}
+function refreshGhost(){
+  if(demoing) return;
+  if(mode==='score' && hintOn && song && pos<song.notes.length) setGhost(BY_KEY[song.notes[pos].key].holes);
+  else setGhost(null);
+}
+
+/* ===== 악보 ===== */
+function parseScore(text){
+  const notes=[], bad=[];
+  text.replace(/\//g,' / ').split(/\s+/).filter(Boolean).forEach(tok=>{
+    if(tok==='/'){ if(notes.length) notes[notes.length-1].br=true; return; }
+    const m=tok.match(/^([^\-]+)(-*)$/);
+    let k=m&&m[1]; if(k&&HANJA_TO_KEY[k]) k=HANJA_TO_KEY[k];
+    if(!k||!BY_KEY[k]){ bad.push(tok); return; }
+    notes.push({key:k,beats:1+m[2].length});
+  });
+  return {notes,bad};
+}
+function loadMine(){ try{ return JSON.parse(localStorage.getItem('danso_scores')||'[]'); }catch(_){ return []; } }
+function saveMine(list){ try{ localStorage.setItem('danso_scores',JSON.stringify(list)); return true; }catch(_){ return false; } }
+let mine=loadMine();
+
+const songSel=$('songSel'), strip=$('strip'), progressEl=$('progress');
+let song=null, pos=0, mistakes=0, startTime=0, lastWrong=null, finished=false;
+
+function allSongs(){ return [...BUILTIN, ...mine.map(s=>({...s,title:'★ '+s.title}))]; }
+function fillSelect(selId){
+  songSel.innerHTML='';
+  allSongs().forEach(s=>{ const o=document.createElement('option'); o.value=s.id; o.textContent=s.title; songSel.appendChild(o); });
+  if(selId) songSel.value=selId;
+}
+function pickSong(){
+  const s=allSongs().find(x=>x.id===songSel.value); if(!s) return;
+  song={...s,...parseScore(s.text)};
+  resetPlay();
+}
+function resetPlay(){
+  pos=0; mistakes=0; startTime=0; lastWrong=null; finished=false;
+  renderStrip(); updateProgress(); refreshGhost();
+  statusEl.innerHTML='파란 칸의 음을 연주해요';
+}
+function renderStrip(){
+  strip.innerHTML='';
+  song.notes.forEach((n,i)=>{
+    const d=document.createElement('div'); d.className='sn'; d.dataset.i=i;
+    d.style.minWidth=(5.2+3.6*(n.beats-1))+'vw';
+    const nn=BY_KEY[n.key];
+    d.innerHTML=`<div class="h">${nn.hanja}</div><div class="k">${n.key}${n.beats>1?' <span style="color:#a59e8f">'+'—'.repeat(n.beats-1)+'</span>':''}</div><div class="mdots">${dotsHtml(nn.holes,'md')}</div>`;
+    strip.appendChild(d);
+    if(n.br && i<song.notes.length-1){ const b=document.createElement('div'); b.className='sbr'; strip.appendChild(b); }
+  });
+  markStrip();
+}
+function cardAt(i){ return strip.querySelector(`.sn[data-i="${i}"]`); }
+function markStrip(){
+  strip.querySelectorAll('.sn').forEach(c=>{ const i=+c.dataset.i; c.classList.toggle('done',i<pos); c.classList.toggle('cur',i===pos); });
+  const c=cardAt(pos);
+  if(c) strip.scrollLeft = c.offsetLeft - strip.clientWidth/2 + c.clientWidth/2 - strip.offsetLeft;
+}
+function updateProgress(){ progressEl.textContent = song ? `${Math.min(pos,song.notes.length)} / ${song.notes.length}` : ''; }
+
+function judge(note){
+  if(!song || finished || demoing) return;
+  const target=song.notes[pos]; if(!target) return;
+  if(!startTime) startTime=Date.now();
+  if(note.key===target.key){
+    lastWrong=null; flash('ok');
+    pos++; markStrip(); updateProgress(); refreshGhost();
+    const nx=song.notes[pos];
+    if(!nx){ finish(); return; }
+    statusEl.innerHTML = nx.key===target.key ? '같은 음이 또 나와요!<br><b>후~ 다시 불기</b>를 눌러요' : '좋아요! 다음 음으로';
+  }else{
+    if(lastWrong!==note.key){ mistakes++; lastWrong=note.key; }
+    flash('no');
+    const c=cardAt(pos); if(c){ c.classList.remove('wrong'); void c.offsetWidth; c.classList.add('wrong'); }
+    statusEl.innerHTML=`지금 음은 <b>${note.key}</b>, 불어야 할 음은 <b>${target.key}</b>예요`;
+  }
+}
+function finish(){
+  finished=true;
+  const sec=Math.round((Date.now()-startTime)/1000);
+  const stars=mistakes===0?3:mistakes<=2?2:1;
+  $('resStars').textContent='★'.repeat(stars)+'☆'.repeat(3-stars);
+  $('resTitle').textContent = stars===3?'완벽해요! 🎉':stars===2?'잘했어요! 👏':'끝까지 해냈어요! 💪';
+  $('resText').innerHTML=`${song.title.replace(/^★ /,'')}<br>틀린 횟수 ${mistakes}번 · 걸린 시간 ${sec}초`;
+  setTimeout(()=>{$('result').style.display='flex';},500);
+}
+$('againBtn').onclick=()=>{ $('result').style.display='none'; resetPlay(); };
+$('closeResBtn').onclick=()=>{ $('result').style.display='none'; };
+
+/* 본보기 듣기 */
+let demoing=false, demoTimer=null;
+const BEAT=0.55;
+function stopDemo(){
+  demoing=false; clearTimeout(demoTimer); $('demoBtn').textContent='▶ 본보기';
+  stopSound(); markStrip(); refreshGhost(); showNote(findNote());
+}
+$('demoBtn').onclick=()=>{
+  if(!song) return;
+  if(demoing){ stopDemo(); return; }
+  initAudio(); demoing=true; $('demoBtn').textContent='■ 멈춤';
+  let i=0;
+  const step=()=>{
+    if(!demoing) return;
+    if(i>=song.notes.length){ stopDemo(); return; }
+    const n=song.notes[i], nn=BY_KEY[n.key];
+    strip.querySelectorAll('.sn').forEach(c=>c.classList.toggle('cur',+c.dataset.i===i));
+    const c=cardAt(i); if(c) strip.scrollLeft=c.offsetLeft-strip.clientWidth/2+c.clientWidth/2-strip.offsetLeft;
+    setGhost(nn.holes);
+    noteBox.classList.remove('bad'); hanjaEl.textContent=nn.hanja; hangulEl.textContent=nn.key; westEl.textContent=nn.west;
+    statusEl.innerHTML='본보기를 듣고 있어요<br>파란 구멍을 눈으로 따라가요';
+    const dur=n.beats*BEAT;
+    play(nn,dur*0.92);
+    i++; demoTimer=setTimeout(step,dur*1000);
+  };
+  step();
+};
+$('restartBtn').onclick=()=>{ if(demoing) stopDemo(); resetPlay(); };
+songSel.onchange=()=>{ if(demoing) stopDemo(); pickSong(); };
+
+/* ===== 악보 만들기 ===== */
+const editor=$('editor'); let editingId=null;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'); setTimeout(()=>t.classList.remove('on'),1800); }
+$('editBtn').onclick=()=>{
+  if(demoing) stopDemo();
+  const m=mine.find(s=>s.id===songSel.value);
+  editingId=m?m.id:null;
+  $('edTitle').value=m?m.title:''; $('edNotes').value=m?m.text:''; $('edErr').textContent='';
+  $('edDel').style.display=m?'':'none';
+  editor.style.display='flex';
+};
+$('edCancel').onclick=()=>{ editor.style.display='none'; };
+function readEditor(){
+  const title=$('edTitle').value.trim(), text=$('edNotes').value.trim();
+  if(!title){ $('edErr').textContent='곡 제목을 써 주세요'; return null; }
+  const p=parseScore(text);
+  if(p.bad.length){ $('edErr').textContent='알 수 없는 글자: '+p.bad.join(', '); return null; }
+  if(!p.notes.length){ $('edErr').textContent='율명을 한 개 이상 써 주세요'; return null; }
+  return {title,text};
+}
+$('edSave').onclick=()=>{
+  const r=readEditor(); if(!r) return;
+  if(editingId){ Object.assign(mine.find(s=>s.id===editingId),r); }
+  else { editingId='m'+Date.now(); mine.push({id:editingId,...r}); }
+  if(!saveMine(mine)) toast('이 브라우저에는 저장되지 않아요. 링크 복사를 써 주세요');
+  fillSelect(editingId); pickSong(); editor.style.display='none'; toast('저장했어요');
+};
+$('edDel').onclick=()=>{
+  if(!editingId) return;
+  if(!confirm('이 악보를 지울까요?')) return;
+  mine=mine.filter(s=>s.id!==editingId); saveMine(mine);
+  fillSelect(); pickSong(); editor.style.display='none';
+};
+$('edLink').onclick=async()=>{
+  const r=readEditor(); if(!r) return;
+  const url=location.href.split('#')[0]+'#s='+encodeURIComponent(JSON.stringify(r));
+  try{ await navigator.clipboard.writeText(url); toast('링크를 복사했어요'); }
+  catch(_){ prompt('이 링크를 복사해 주세요',url); }
+};
+/* 링크로 받은 악보 불러오기 */
+function importFromHash(){
+  const m=location.hash.match(/^#s=(.+)$/); if(!m) return null;
+  try{
+    const r=JSON.parse(decodeURIComponent(m[1]));
+    if(!r.title||!r.text) return null;
+    let ex=mine.find(s=>s.title===r.title&&s.text===r.text);
+    if(!ex){ ex={id:'m'+Date.now(),title:r.title,text:r.text}; mine.push(ex); saveMine(mine); }
+    history.replaceState(null,'',location.href.split('#')[0]);
+    return ex.id;
+  }catch(_){ return null; }
+}
+
+/* ===== 버전 기록 ===== */
+const CHANGELOG=[
+  { v:'v1.1', date:'2026-12-17', items:[
+    '왼쪽에 👍 엄지 자리를 만들어 뒷구멍(1공)을 왼손 엄지로 막게 했어요',
+    '악보 연주 모드: 파란 칸의 음을 차례로 연주하고, 끝나면 별점·틀린 횟수·걸린 시간을 보여 줘요',
+    '기본 연습곡 8곡과 본보기 듣기를 넣었어요',
+    '손가락 힌트: 막아야 할 구멍에 파란 테두리를 보여 줘요',
+    '후~ 다시 불기 버튼으로 같은 음을 한 번 더 낼 수 있어요',
+    '악보 만들기: 선생님이 율명으로 곡을 입력하고, 링크로 다른 태블릿에 보낼 수 있어요',
+    '손가락을 여러 개 동시에 뗄 때 중간 음이 잘못 나지 않게 고쳤어요' ]},
+  { v:'v1.0', date:'2026-12-17', items:[
+    '세로 태블릿을 단소처럼 쓰는 자유 연주 (누르면 막힘, 떼면 소리)',
+    '중·임·무·황·태·협 운지와 운지표' ]},
+];
+$('verList').innerHTML=CHANGELOG.map(c=>`<div style="margin-bottom:1.4vh"><b style="color:#2f6f5e">${c.v}</b> <span style="color:#a59e8f;font-size:1.6vh">${c.date}</span><ul style="padding-left:2.4vw">${c.items.map(i=>'<li>'+i+'</li>').join('')}</ul></div>`).join('');
+$('verBtn').onclick=()=>{ $('verBox').style.display='flex'; };
+$('verClose').onclick=()=>{ $('verBox').style.display='none'; };
+
+/* ===== 모드 / 버튼 ===== */
+function setMode(m){
+  mode=m;
+  document.body.classList.toggle('score',m==='score');
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.mode===m));
+  $('modeBtn').style.display = m==='free'?'':'none';
+  $('hintBtn').style.display = m==='score'?'':'none';
+  if(demoing) stopDemo();
+  stopSound();
+  if(m==='score'){ if(!song) pickSong(); else resetPlay(); }
+  else { setGhost(null); statusEl.innerHTML='구멍을 막았다가<br>손가락을 떼 보세요'; }
+}
+document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>setMode(t.dataset.mode));
+$('modeBtn').onclick=()=>{ soundOnPress=!soundOnPress; $('modeBtn').classList.toggle('on',soundOnPress); };
+$('chartBtn').onclick=()=>{ const hidden=chart.classList.toggle('hidden'); $('chartBtn').classList.toggle('on',!hidden); };
+$('hintBtn').onclick=()=>{ hintOn=!hintOn; document.body.classList.toggle('hint',hintOn); $('hintBtn').classList.toggle('on',hintOn); refreshGhost(); };
+
+const sharedId=importFromHash();
+fillSelect(sharedId);
+setMode(sharedId?'score':'free');
+$('startBtn').addEventListener('click',()=>{
+  initAudio(); ctx.resume(); $('start').style.display='none'; showNote(findNote());
+  if(sharedId) toast('받은 악보를 불러왔어요');
+});
+</script>
+<script type="module">
+  import { visitCounter } from '../shared/counter.js?v=1';
+  visitCounter('danso', document.getElementById('start'), 'corner');
+</script>
+</body>
+</html>
