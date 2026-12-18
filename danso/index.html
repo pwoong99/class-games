@@ -205,7 +205,7 @@
 <!-- ===================== 책상 모드 ===================== -->
 <div id="app">
   <header>
-    <h1>🎋 손가락 단소<span class="ver verBtn">v1.2</span></h1>
+    <h1>🎋 손가락 단소<span class="ver verBtn">v1.21</span></h1>
     <div class="tabs">
       <button class="tab on" data-mode="free">자유 연주</button>
       <button class="tab" data-mode="score">악보 연주</button>
@@ -272,7 +272,7 @@
 <!-- ===================== 모드 고르기 ===================== -->
 <div class="overlay show" id="modeSel">
   <h1>🎋 손가락 단소</h1>
-  <div class="sub"><span class="verBtn" style="text-decoration:underline;cursor:pointer">v1.2 바뀐 점</span></div>
+  <div class="sub"><span class="verBtn" style="text-decoration:underline;cursor:pointer">v1.21 바뀐 점</span></div>
   <div class="modeCards">
     <button class="modeCard" id="goDesk">
       <span class="ic">🪑</span>
@@ -363,6 +363,7 @@ function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('on'
 
 /* ===== 버전 기록 ===== */
 const CHANGELOG=[
+  { v:'v1.21', date:'2026-12-18', items:[ '방문자 카운터가 가끔 안 뜨던 문제 고침' ]},
   { v:'v1.2', date:'2026-12-17', items:[
     '처음 화면에서 책상 모드 / 들고 모드를 골라요',
     '들고 모드: 태블릿을 단소처럼 세워 들고 화면을 보지 않고 연주해요. 구멍이 화면 가로 전체 띠로 커지고, 소리로 맞고 틀림을 알려 줘요',
@@ -816,7 +817,7 @@ if(sharedId) toast('받은 악보를 불러왔어요');
 window.addEventListener('hashchange',()=>{ if(/^#s=/.test(location.hash)) location.reload(); });
 </script>
 <script type="module">
-  import { visitCounter } from '../shared/counter.js?v=1';
+  import { visitCounter } from '../shared/counter.js?v=2';
   visitCounter('danso', document.getElementById('modeSel'), 'corner');
 </script>
 </body>

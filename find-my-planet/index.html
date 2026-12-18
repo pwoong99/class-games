@@ -281,8 +281,9 @@
 /* =========================================================
    내 행성을 찾아라!  — 만든이 푸르이든
    ========================================================= */
-const VERSION = 'v1.15';
+const VERSION = 'v1.16';
 const CHANGELOG = [
+  ['v1.16','2026-12-18','방문자 카운터가 가끔 안 뜨던 문제 고침'],
   ['v1.15','2026-12-17','첫 화면 왼쪽 아래에 방문자 카운터(오늘·전체)'],
   ['v1.14','2026-12-17','이름 쓰는 첫 화면 오른쪽 위에도 놀이 방법·소리·전체 화면·끝내기 버튼'],
   ['v1.13','2026-12-17','소리 켜기·끄기, 끝내기 버튼을 아이콘으로'],
@@ -898,7 +899,7 @@ buildChips(); buildKeys(); drawBgStars();
 requestAnimationFrame(loop);
 </script>
 <script type="module">
-  import { visitCounter } from '../shared/counter.js?v=1';
+  import { visitCounter } from '../shared/counter.js?v=2';
   visitCounter('find-my-planet', document.getElementById('start'), 'corner');
 </script>
 </body>
