@@ -1,5 +1,5 @@
 /* =========================================================
-   단소 도우미 — 소리 점검 (지금 낸 음 · 음 높낮이 바늘 · 바람 소리/센 소리 알림 · 목표 음 연습)
+   단소 단짝 — 소리 점검 (지금 낸 음 · 음 높낮이 바늘 · 바람 소리/센 소리 알림 · 목표 음 연습)
    ========================================================= */
 import { NOTES, ORDER } from './data.js';
 import { onPitch, mic, muteFor } from './pitch.js';
@@ -61,7 +61,7 @@ function drawGraph() {
 function renderTips() {
   const order = Object.entries(probs).filter(([, v]) => v > 15).sort((a, b) => b[1] - a[1]).map(([k]) => k);
   const keys = [...order, 'base'];
-  $('tTips').innerHTML = '<h3>💡 도움말</h3><ul>' + keys.map(k => `<li>${TIPS[k]}</li>`).join('') + '</ul>';
+  $('tTips').innerHTML = '<h3>도움말</h3><ul>' + keys.map(k => `<li>${TIPS[k]}</li>`).join('') + '</ul>';
 }
 
 function onR(r) {

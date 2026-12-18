@@ -1,5 +1,5 @@
 /* =========================================================
-   단소 도우미 v2.0 — 시작·탭·마이크·설정·녹음 목록
+   단소 단짝 — 시작·탭·마이크·설정·녹음 목록
    만든이: 푸르이든
    ========================================================= */
 import { NOTES, ORDER } from './data.js';
@@ -12,8 +12,13 @@ import { initPosture, stopCamera, isCameraOn } from './posture.js';
 import { $, toast, modal, esc } from './ui.js';
 import { getSetting, setSetting } from './data.js';
 
-const VERSION = 'v2.01';
+const VERSION = 'v2.1';
 const CHANGELOG = [
+  { v:'v2.1', date:'2026-12-18', items:[
+    '이름이 “단소 단짝”으로 바뀌었어요',
+    '악보 연습 화면을 좌우로 나눴어요: 왼쪽에 정간보, 오른쪽에 연습 버튼과 운지 그림 — 한 화면에 다 보여요',
+    '위쪽 여백을 줄이고 탭은 글자만 남겼어요',
+    '오른쪽 위에 전체화면 단추를 넣었어요' ]},
   { v:'v2.01', date:'2026-12-18', items:['버전 표시를 아래 “만든이” 오른쪽으로 옮기고, 방문자 수를 맨 왼쪽 아래로 옮겼어요'] },
   { v:'v2.0', date:'2026-12-18', items:[
     '전면 새 단장: 진짜 단소를 불면서 앞에 둔 태블릿에서 도움을 받는 “단소 도우미”로 바뀌었어요',
@@ -110,6 +115,19 @@ $('calBtn').onclick = async () => {
 };
 $('calReset').onclick = () => { resetTune(); calInfo(); };
 setJangguVol(getSetting('jvol', 0.8));
+
+/* ---------- 전체화면 ---------- */
+const fsEl = document.documentElement;
+const fsReq = fsEl.requestFullscreen || fsEl.webkitRequestFullscreen;
+const fsExit = document.exitFullscreen || document.webkitExitFullscreen;
+const fsNow = () => document.fullscreenElement || document.webkitFullscreenElement;
+if (!fsReq) $('fsBtn').style.display = 'none';
+$('fsBtn').onclick = () => { try { fsNow() ? fsExit.call(document) : fsReq.call(fsEl); } catch (_) { toast('이 기기에서는 전체화면을 쓸 수 없어요'); } };
+['fullscreenchange', 'webkitfullscreenchange'].forEach(ev => document.addEventListener(ev, () => {
+  $('fsPath').setAttribute('d', fsNow() ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5');
+  $('fsBtn').title = fsNow() ? '전체화면 끝내기' : '전체화면';
+  setTimeout(showScore, 250);
+}));
 
 /* ---------- 버전 ---------- */
 $('verBtn').textContent = VERSION;

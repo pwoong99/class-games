@@ -236,3 +236,36 @@ input[type=range]{accent-color:var(--accent)}
 /* 방문자 수: 맨 왼쪽 아래 */
 .credit .visit-corner{position:absolute!important;left:10px!important;bottom:6px!important;transform:scale(.8);transform-origin:left bottom}
 @media (orientation:landscape){ .dock .fsvg{height:min(12vh,120px)} .dock .next .fsvg{height:min(9vh,90px)} }
+
+/* ===== v2.1: 위쪽 여백 줄이기 · 탭 글자만 · 악보 연습 좌우 배치 ===== */
+header{padding:.45vh 2vw}
+.brand{font-size:1.15em}
+.micBtn{padding:.3em .85em}
+.icon{padding:.15em .3em;display:flex;align-items:center;color:var(--ink)}
+nav button{flex-direction:row;font-size:1em;font-weight:800;padding:.55em 0 .45em;border-bottom-width:3px}
+nav button em{position:static;margin-left:.35em;font-size:.72em}
+.tab{padding:.8vh 1.6vw 1vh;gap:.7vh}
+#tab-score.on{display:grid;grid-template-columns:minmax(0,1fr) clamp(220px,30%,340px);gap:.7vh 1.2vw;overflow:hidden}
+.scoreMain{display:flex;flex-direction:column;gap:.7vh;min-height:0;min-width:0}
+.scoreMain #sheetWrap{flex:1 1 0;min-height:0}
+.scoreSide{display:flex;flex-direction:column;gap:.7vh;min-height:0;overflow-y:auto;background:#fff;border-radius:1em;padding:.8em;box-shadow:0 .3vh 1vh rgba(0,0,0,.05)}
+.playGrid{display:grid;grid-template-columns:1fr 1fr;gap:.45em}
+.playGrid .btn{padding:.6em .3em;font-size:.92em;white-space:normal;line-height:1.25}
+.sideRow{display:flex;align-items:center;gap:.5em;font-weight:800;color:var(--sub);font-size:.9em}
+.sideRow select{flex:1;padding:.4em .5em;border-radius:.5em;border:2px solid var(--line);background:#fff;font-weight:800;color:var(--ink)}
+.sideRow input[type=range]{flex:1;min-width:0}
+.chips{display:flex;gap:.35em;flex-wrap:wrap}
+.chips .chip{flex:1;padding:.4em .3em;font-size:.88em;text-align:center}
+.fingBox{flex:1 1 auto;display:flex;align-items:flex-end;justify-content:center;gap:1em;min-height:10em;padding-top:1em;border-top:1px solid var(--line)}
+.fingBox .fsvg{height:min(26vh,240px);width:auto}
+.fingBox .next .fsvg{height:min(15vh,140px)}
+.fingBox .dockF{min-width:0}
+.scoreSide .say{font-size:1.05em;text-align:center}
+.scoreSide .heard{font-size:.9em;text-align:center}
+@media (orientation:portrait){ .fingBox .fsvg{height:min(22vh,230px)} }
+.chips .chip,.playGrid .btn{word-break:keep-all}
+@media (orientation:portrait){
+  .playGrid{grid-template-columns:1fr}
+  .chips{flex-direction:column}
+  .chips .chip{white-space:nowrap}
+}

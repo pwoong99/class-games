@@ -1,5 +1,5 @@
 /* =========================================================
-   단소 도우미 — 악보 연습 (정간보 보기 · 본보기 · 반주 맞춰 불기 · 기다려 주는 연습 · 구간 반복 · 녹음)
+   단소 단짝 — 악보 연습 (정간보 보기 · 본보기 · 반주 맞춰 불기 · 기다려 주는 연습 · 구간 반복 · 녹음)
    ========================================================= */
 import { NOTES, JANGDAN, BUILTIN, parseScore, buildEvents, loadMine, saveMine, importFromHash, shareUrl, getSetting, setSetting } from './data.js';
 import { playDanso, noteFreq, startTransport, stopTransport, audio } from './sound.js';

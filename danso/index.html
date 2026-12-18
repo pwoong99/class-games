@@ -3,59 +3,62 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>단소 도우미</title>
-<link rel="stylesheet" href="css/style.css?v=2.01">
+<title>단소 단짝</title>
+<link rel="stylesheet" href="css/style.css?v=2.1">
 </head>
 <body>
 <header id="top">
-  <div class="brand">🎋 단소 도우미</div>
+  <div class="brand">🎋 단소 단짝</div>
   <div class="topRight">
     <button class="micBtn" id="micBtn"><span class="dot"></span><span id="micLabel">마이크 켜기</span><i class="lvl"><b id="micLvl"></b></i></button>
+    <button class="icon" id="fsBtn" title="전체화면"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path id="fsPath" d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
     <button class="icon" id="setBtn" title="설정">⚙️</button>
   </div>
 </header>
 <nav id="tabs">
-  <button data-tab="score" class="on">🎼<span>악보 연습</span></button>
-  <button data-tab="tuner">🎤<span>소리 점검</span></button>
-  <button data-tab="breath">🌬️<span>긴 소리</span></button>
-  <button data-tab="pose">📷<span>자세 코치</span></button>
-  <button data-tab="rec">🎙️<span>녹음</span><em id="recCount"></em></button>
+  <button data-tab="score" class="on">악보 연습</button>
+  <button data-tab="tuner">소리 점검</button>
+  <button data-tab="breath">긴 소리</button>
+  <button data-tab="pose">자세 코치</button>
+  <button data-tab="rec">녹음<em id="recCount"></em></button>
 </nav>
 
 <main>
   <!-- ================= 악보 연습 ================= -->
   <section id="tab-score" class="tab on">
-    <div class="bar">
-      <select id="songSel"></select>
-      <button class="btn" id="editBtn">✎ 악보 만들기·고치기</button>
-    </div>
-    <div class="bar">
-      <button class="btn play" id="demoBtn">🔊 본보기</button>
-      <button class="btn play" id="beatBtn">🥁 반주 맞춰 불기</button>
-      <button class="btn play" id="followBtn">🎯 기다려 주는 연습</button>
-      <button class="btn stop" id="stopBtn">■ 멈춤</button>
-    </div>
-    <div class="bar small">
-      <label>장단 <select id="jdSel"></select></label>
-      <label class="grow">빠르기 <input type="range" id="bpm" min="30" max="90" step="1"><b id="bpmVal"></b></label>
-      <button class="chip" id="rangeBtn">✂️ 구간</button>
-      <button class="chip" id="loopBtn">🔁 반복</button>
-      <button class="chip rec" id="recBtn">● 녹음</button>
-    </div>
-    <div class="bar small view">
-      <span class="seg" id="labelSeg"><button data-v="hangul" class="on">한글</button><button data-v="hanja">한자</button><button data-v="both">함께</button></span>
-      <span class="seg" id="dirSeg"><button data-v="v" class="on">세로(전통)</button><button data-v="h">가로</button></span>
-      <span class="rangeInfo" id="rangeInfo"></span>
-    </div>
-    <div id="sheetWrap"><div id="sheet"></div><div id="countIn"></div></div>
-    <div class="dock">
-      <div class="dockF" id="fNow"></div>
-      <div class="dockMid">
-        <div class="say" id="say">칸을 누르면 그 음의 운지가 나와요</div>
-        <div class="heard" id="heard"></div>
+    <div class="scoreMain">
+      <div class="bar">
+        <select id="songSel"></select>
+        <button class="btn" id="editBtn">✎ 악보 만들기·고치기</button>
       </div>
-      <div class="dockF next" id="fNext"></div>
+      <div class="bar small view">
+        <span class="seg" id="labelSeg"><button data-v="hangul" class="on">한글</button><button data-v="hanja">한자</button><button data-v="both">함께</button></span>
+        <span class="seg" id="dirSeg"><button data-v="v" class="on">세로(전통)</button><button data-v="h">가로</button></span>
+        <span class="rangeInfo" id="rangeInfo"></span>
+      </div>
+      <div id="sheetWrap"><div id="sheet"></div><div id="countIn"></div></div>
     </div>
+    <aside class="scoreSide">
+      <div class="playGrid">
+        <button class="btn play" id="demoBtn">🔊 본보기</button>
+        <button class="btn play" id="beatBtn">🥁 반주 맞춰 불기</button>
+        <button class="btn play" id="followBtn">🎯 기다려 주는 연습</button>
+        <button class="btn stop" id="stopBtn">■ 멈춤</button>
+      </div>
+      <label class="sideRow">장단 <select id="jdSel"></select></label>
+      <label class="sideRow">빠르기 <input type="range" id="bpm" min="30" max="90" step="1"><b id="bpmVal"></b></label>
+      <div class="chips">
+        <button class="chip" id="rangeBtn">✂️ 구간</button>
+        <button class="chip" id="loopBtn">🔁 반복</button>
+        <button class="chip rec" id="recBtn">● 녹음</button>
+      </div>
+      <div class="fingBox">
+        <div class="dockF" id="fNow"></div>
+        <div class="dockF next" id="fNext"></div>
+      </div>
+      <div class="say" id="say">칸을 누르면 그 음의 운지가 나와요</div>
+      <div class="heard" id="heard"></div>
+    </aside>
   </section>
 
   <!-- ================= 소리 점검 ================= -->
@@ -69,12 +72,12 @@
     </div>
     <div class="tunerBody">
       <div class="panel">
-        <h3>🎯 목표 음 연습</h3>
+        <h3>목표 음 연습</h3>
         <div class="noteBtns" id="targetBtns"></div>
         <div class="targetBox" id="targetBox"></div>
       </div>
       <div class="panel">
-        <h3>👂 지금 낸 음의 운지</h3>
+        <h3>지금 낸 음의 운지</h3>
         <div id="tFing" class="tFing"></div>
         <canvas id="tGraph" width="600" height="120"></canvas>
         <div class="hint">선: 최근 5초 동안의 음 높낮이 (가운데 선이 딱 맞음)</div>
@@ -86,7 +89,7 @@
   <!-- ================= 긴 소리 ================= -->
   <section id="tab-breath" class="tab">
     <div class="panel">
-      <h3>🌬️ 긴 소리 내기 (호흡 연습)</h3>
+      <h3>긴 소리 내기 (호흡 연습)</h3>
       <p class="hint">숨을 깊게 들이마신 뒤, 한 음을 흔들리지 않게 최대한 길게 불어요. 어깨에 힘을 빼고, 입김을 가늘고 일정하게 내보내요.</p>
       <div class="noteBtns" id="breathBtns"></div>
     </div>
@@ -128,7 +131,7 @@
   <!-- ================= 녹음 ================= -->
   <section id="tab-rec" class="tab">
     <div class="panel">
-      <h3>🎙️ 녹음하고 다시 듣기</h3>
+      <h3>녹음하고 다시 듣기</h3>
       <p class="hint">내 연주를 녹음해서 들어 봐요. 악보 연습 화면의 <b>● 녹음</b>으로도 녹음할 수 있어요.<br>녹음은 이 화면을 닫으면 사라지니, 남기고 싶으면 <b>내려받기</b>를 눌러요.</p>
       <button class="btn big rec" id="recBig">● 녹음 시작</button>
       <span class="recTime" id="recTime"></span>
@@ -197,9 +200,9 @@
 </div></div>
 
 <div id="toast"></div>
-<footer class="credit" id="credit"><span>만든이: 푸르이든</span><button class="ver" id="verBtn">v2.01</button></footer>
+<footer class="credit" id="credit"><span>만든이: 푸르이든</span><button class="ver" id="verBtn">v2.1</button></footer>
 
-<script type="module" src="js/main.js?v=2.01"></script>
+<script type="module" src="js/main.js?v=2.1"></script>
 <script type="module">
   import { visitCounter } from '../shared/counter.js?v=2';
   visitCounter('danso', document.getElementById('credit'), 'corner');
