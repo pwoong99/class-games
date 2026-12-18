@@ -231,6 +231,8 @@ input[type=range]{accent-color:var(--accent)}
 #tab-score{overflow-y:auto}
 .tFing .fsvg{height:min(22vh,230px);width:auto}
 /* 방문자 수는 아래 줄 안에 작게 */
-.credit{display:flex;align-items:center;justify-content:center;gap:1em}
-.credit .visit-corner{position:static!important;transform:scale(.8);transform-origin:center}
+.credit{display:flex;align-items:center;justify-content:center;gap:.6em;min-height:2.6em}
+.credit .ver{font-size:1em;padding:.2em .7em}
+/* 방문자 수: 맨 왼쪽 아래 */
+.credit .visit-corner{position:absolute!important;left:10px!important;bottom:6px!important;transform:scale(.8);transform-origin:left bottom}
 @media (orientation:landscape){ .dock .fsvg{height:min(12vh,120px)} .dock .next .fsvg{height:min(9vh,90px)} }

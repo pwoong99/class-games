@@ -12,8 +12,9 @@ import { initPosture, stopCamera, isCameraOn } from './posture.js';
 import { $, toast, modal, esc } from './ui.js';
 import { getSetting, setSetting } from './data.js';
 
-const VERSION = 'v2.0';
+const VERSION = 'v2.01';
 const CHANGELOG = [
+  { v:'v2.01', date:'2026-12-18', items:['버전 표시를 아래 “만든이” 오른쪽으로 옮기고, 방문자 수를 맨 왼쪽 아래로 옮겼어요'] },
   { v:'v2.0', date:'2026-12-18', items:[
     '전면 새 단장: 진짜 단소를 불면서 앞에 둔 태블릿에서 도움을 받는 “단소 도우미”로 바뀌었어요',
     '🎼 악보 연습: 정간보를 크게 보여 주고, 한자 율명(仲 林 無 潢 汰 …)을 한글(중 임 무 황 태)로 바꿔 보여 줘요. 세로(전통)·가로 보기, 한글·한자·함께 표기',
