@@ -1,0 +1,125 @@
+/* =========================================================
+   단소 도우미 v2.0 — 시작·탭·마이크·설정·녹음 목록
+   만든이: 푸르이든
+   ========================================================= */
+import { NOTES, ORDER } from './data.js';
+import { audio, setJangguVol } from './sound.js';
+import { mic, startMic, stopMic, onPitch, calibrate, resetTune, setSens, recordings, isRecording, startRecording, stopRecording, deleteRecording } from './pitch.js';
+import { initScore, scoreHooks, stopAll as stopScore, onShow as showScore } from './score.js';
+import { initTuner, setTunerVisible } from './tuner.js';
+import { initBreath, breathHooks, stopBreath } from './breath.js';
+import { initPosture, stopCamera, isCameraOn } from './posture.js';
+import { $, toast, modal, esc } from './ui.js';
+import { getSetting, setSetting } from './data.js';
+
+const VERSION = 'v2.0';
+const CHANGELOG = [
+  { v:'v2.0', date:'2026-12-18', items:[
+    '전면 새 단장: 진짜 단소를 불면서 앞에 둔 태블릿에서 도움을 받는 “단소 도우미”로 바뀌었어요',
+    '🎼 악보 연습: 정간보를 크게 보여 주고, 한자 율명(仲 林 無 潢 汰 …)을 한글(중 임 무 황 태)로 바꿔 보여 줘요. 세로(전통)·가로 보기, 한글·한자·함께 표기',
+    '🔊 본보기 듣기, 🥁 장단 반주에 맞춰 불기(맞은 음은 초록, 틀린 음은 빨강), 🎯 맞는 음을 불어야 넘어가는 기다려 주는 연습',
+    '✂️ 구간 고르기와 🔁 반복, 빠르기 조절, 세마치·굿거리 장단 반주',
+    '🎤 소리 점검: 마이크로 내가 낸 음·음 높낮이를 보여 주고, 바람 소리만 나거나 너무 세게 불면 알려 줘요. 목표 음 연습',
+    '🌬️ 긴 소리 내기: 숨 들이마시기 → 한 음을 길게, 시간·고르기 점수·최고 기록',
+    '📷 자세 코치: 카메라로 고개·볼·입 모양·단소 방향·왼손 위·어깨를 살펴봐요 (영상은 기기 안에서만 처리)',
+    '🎙️ 녹음하고 다시 듣기·내려받기, 운지 그림, 내 단소 음높이 맞추기',
+    '악보 만들기: 한자나 한글로 정간보를 쓰고, 링크로 다른 태블릿에 보내요' ]},
+  { v:'v1.2', date:'2026-12-17', items:['(예전 “손가락 단소”) 화면 구멍을 눌러 운지를 익히는 책상·들고 모드, 메아리 놀이, TV 악보 화면'] },
+  { v:'v1.1', date:'2026-12-17', items:['(예전 “손가락 단소”) 엄지 자리, 악보 연주, 악보 만들기'] },
+  { v:'v1.0', date:'2026-12-17', items:['(예전 “손가락 단소”) 화면 구멍을 눌러 소리 내기'] },
+];
+
+/* ---------- 마이크 ---------- */
+async function ensureMic() {
+  if (mic.on) return true;
+  try {
+    audio(); await startMic(); updateMicBtn(); toast('🎤 마이크가 켜졌어요. 단소를 불어 보세요');
+    try { if (navigator.wakeLock) await navigator.wakeLock.request('screen'); } catch (_) {}
+    return true;
+  } catch (e) {
+    console.error(e); toast('마이크를 쓸 수 없어요. 브라우저에서 마이크 권한을 허용해 주세요', 3500); return false;
+  }
+}
+function updateMicBtn() { $('micBtn').classList.toggle('on', mic.on); $('micLabel').textContent = mic.on ? '듣는 중' : '마이크 켜기'; }
+$('micBtn').onclick = async () => {
+  if (mic.on) { if (isRecording()) await stopRec(); stopScore(); stopBreath(); stopMic(); updateMicBtn(); $('micLvl').style.width = '0'; return; }
+  ensureMic();
+};
+onPitch(r => { $('micLvl').style.width = Math.min(100, r.level * 140) + '%'; });
+
+/* ---------- 탭 ---------- */
+let curTab = 'score';
+function showTab(t) {
+  if (t === curTab) return;
+  if (curTab === 'score') stopScore();
+  if (curTab === 'breath') stopBreath();
+  if (curTab === 'pose' && isCameraOn()) stopCamera();      // 다른 화면에서는 카메라 끄기 (배터리·속도)
+  curTab = t;
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('on', b.dataset.tab === t));
+  document.querySelectorAll('.tab').forEach(s => s.classList.toggle('on', s.id === 'tab-' + t));
+  setTunerVisible(t === 'tuner');
+  if (t === 'score') showScore();
+  if (t === 'rec') renderRecs();
+}
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
+
+/* ---------- 녹음 목록 ---------- */
+let recTimer = null, recStart = 0;
+async function stopRec(label) {
+  const it = await stopRecording(label || '녹음');
+  clearInterval(recTimer); $('recTime').textContent = '';
+  $('recBig').textContent = '● 녹음 시작';
+  $('recBtn').classList.remove('on'); $('recBtn').textContent = '● 녹음';
+  renderRecs(); return it;
+}
+$('recBig').onclick = async () => {
+  if (isRecording()) { await stopRec('녹음'); toast('녹음했어요'); return; }
+  if (!(await ensureMic())) return;
+  startRecording(); recStart = Date.now();
+  $('recBig').textContent = '■ 녹음 멈춤';
+  recTimer = setInterval(() => { const s = Math.round((Date.now() - recStart) / 1000); $('recTime').textContent = `● ${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`; }, 300);
+};
+function renderRecs() {
+  $('recCount').textContent = recordings.length || '';
+  const box = $('recList');
+  if (!recordings.length) { box.innerHTML = '<div class="empty">아직 녹음이 없어요</div>'; return; }
+  box.innerHTML = recordings.map(r => {
+    const ext = /mp4/.test(r.type) ? 'm4a' : /ogg/.test(r.type) ? 'ogg' : 'webm';
+    const t = r.at, name = `단소_${t.getMonth() + 1}월${t.getDate()}일_${t.getHours()}시${String(t.getMinutes()).padStart(2, '0')}분.${ext}`;
+    return `<div class="recItem"><b>${esc(r.label)}<br><span class="hint">${t.toLocaleTimeString('ko-KR', { hour:'2-digit', minute:'2-digit' })} · ${r.secs}초</span></b>
+      <audio controls src="${r.url}"></audio><a class="btn ghost" href="${r.url}" download="${name}">⬇ 내려받기</a><button class="btn ghost danger" data-del="${r.id}">지우기</button></div>`;
+  }).join('');
+  box.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { deleteRecording(+b.dataset.del); renderRecs(); });
+}
+
+/* ---------- 설정 ---------- */
+ORDER.filter(k => k !== '남').forEach(k => { const o = document.createElement('option'); o.value = k; o.textContent = `${k} (${NOTES[k].hanja})`; $('calKey').appendChild(o); });
+$('calKey').value = '임';
+function calInfo() { $('calInfo').textContent = mic.offsetCents ? `지금 보정: ${mic.offsetCents > 0 ? '+' : ''}${mic.offsetCents} (반음의 ${Math.abs(mic.offsetCents)}%) ${mic.offsetCents > 0 ? '높게' : '낮게'}` : '보정 없음 (표준 음높이)'; }
+$('setBtn').onclick = () => { $('sens').value = mic.sens; $('jvol').value = getSetting('jvol', 0.8); calInfo(); modal('settings'); };
+$('setClose').onclick = () => modal('settings', false);
+$('sens').oninput = () => setSens(+$('sens').value);
+$('jvol').oninput = () => { setJangguVol(+$('jvol').value); setSetting('jvol', +$('jvol').value); };
+$('calBtn').onclick = async () => {
+  if (!(await ensureMic())) return;
+  const k = $('calKey').value; $('calBtn').disabled = true;
+  $('calInfo').textContent = `🎵 ${k}을(를) 2초 동안 고르게 불어요…`;
+  try { await calibrate(k, 2000); toast('내 단소에 맞췄어요'); } catch (e) { toast(e.message, 3000); }
+  $('calBtn').disabled = false; calInfo();
+};
+$('calReset').onclick = () => { resetTune(); calInfo(); };
+setJangguVol(getSetting('jvol', 0.8));
+
+/* ---------- 버전 ---------- */
+$('verBtn').textContent = VERSION;
+$('verList').innerHTML = CHANGELOG.map(c => `<div style="margin-bottom:1em"><b style="color:#2f6f5e">${c.v}</b> <span class="hint">${c.date}</span><ul>${c.items.map(i => '<li>' + i + '</li>').join('')}</ul></div>`).join('');
+$('verBtn').onclick = () => modal('verBox');
+$('verClose').onclick = () => modal('verBox', false);
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m && m.id !== 'editor') m.classList.remove('on'); }));
+
+/* ---------- 시작 ---------- */
+scoreHooks({ ensureMic, onRecChange:() => { renderRecs(); } });
+breathHooks({ ensureMic });
+initScore(); initTuner(); initBreath(); initPosture(); renderRecs();
+document.addEventListener('pointerdown', () => audio(), { once:true });
+window.__danso = { mic };
