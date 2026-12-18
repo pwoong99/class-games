@@ -5,7 +5,7 @@ import { NOTES, ORDER } from './data.js';
 import { onPitch, mic, muteFor } from './pitch.js';
 import { chime } from './sound.js';
 import { fingeringSVG, holesText } from './fingering.js';
-import { $ } from './ui.js';
+import { $, fitCanvas } from './ui.js';
 
 let target = null, holdMs = 0, lastT = 0, successes = 0, needRelease = false, visible = false;
 const hist = [];               // {t, cents|null}
@@ -44,12 +44,12 @@ function renderTarget(r) {
 }
 
 function drawGraph() {
-  const cv = $('tGraph'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const cv = $('tGraph'), d = fitCanvas(cv), g = cv.getContext('2d'), W = cv.width, H = cv.height;
   g.clearRect(0, 0, W, H);
   g.fillStyle = '#e3f1ec'; g.fillRect(0, H / 2 - H * 0.15, W, H * 0.3);
-  g.strokeStyle = '#1f7a45'; g.lineWidth = 1.5; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
+  g.strokeStyle = '#1f7a45'; g.lineWidth = 1.5 * d; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
   const now = performance.now();
-  g.strokeStyle = '#b35a2c'; g.lineWidth = 3; g.beginPath(); let pen = false;
+  g.strokeStyle = '#b35a2c'; g.lineWidth = 3 * d; g.beginPath(); let pen = false;
   hist.forEach(p => {
     const x = W - (now - p.t) / 5000 * W;
     if (p.c === null || x < 0) { pen = false; return; }
@@ -60,7 +60,7 @@ function drawGraph() {
 }
 function renderTips() {
   const order = Object.entries(probs).filter(([, v]) => v > 15).sort((a, b) => b[1] - a[1]).map(([k]) => k);
-  const keys = [...order, 'base'];
+  const keys = [...order, 'base'].slice(0, 2);
   $('tTips').innerHTML = '<h3>도움말</h3><ul>' + keys.map(k => `<li>${TIPS[k]}</li>`).join('') + '</ul>';
 }
 

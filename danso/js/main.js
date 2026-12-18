@@ -7,13 +7,14 @@ import { audio, setJangguVol } from './sound.js';
 import { mic, startMic, stopMic, onPitch, calibrate, resetTune, setSens, recordings, isRecording, startRecording, stopRecording, deleteRecording } from './pitch.js';
 import { initScore, scoreHooks, stopAll as stopScore, onShow as showScore } from './score.js';
 import { initTuner, setTunerVisible } from './tuner.js';
-import { initBreath, breathHooks, stopBreath } from './breath.js';
+import { initBreath, breathHooks, stopBreath, redrawBreath } from './breath.js';
 import { initPosture, stopCamera, isCameraOn } from './posture.js';
 import { $, toast, modal, esc } from './ui.js';
 import { getSetting, setSetting } from './data.js';
 
-const VERSION = 'v2.1';
+const VERSION = 'v2.11';
 const CHANGELOG = [
+  { v:'v2.11', date:'2026-12-18', items:['모든 화면(소리 점검·긴 소리·자세 코치·녹음)이 스크롤 없이 한 화면에 들어가도록 배치를 바꿨어요'] },
   { v:'v2.1', date:'2026-12-18', items:[
     '이름이 “단소 단짝”으로 바뀌었어요',
     '악보 연습 화면을 좌우로 나눴어요: 왼쪽에 정간보, 오른쪽에 연습 버튼과 운지 그림 — 한 화면에 다 보여요',
@@ -66,6 +67,7 @@ function showTab(t) {
   setTunerVisible(t === 'tuner');
   if (t === 'score') showScore();
   if (t === 'rec') renderRecs();
+  if (t === 'breath') setTimeout(redrawBreath, 50);
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 

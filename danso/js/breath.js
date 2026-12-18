@@ -6,7 +6,7 @@ import { NOTES, ORDER, getSetting, setSetting } from './data.js';
 import { onPitch, muteFor, mic } from './pitch.js';
 import { chime } from './sound.js';
 import { fingeringSVG } from './fingering.js';
-import { $, toast } from './ui.js';
+import { $, toast, fitCanvas } from './ui.js';
 
 let target = 'any', phase = 'idle', timers = [], t0 = 0, lastSound = 0, waitStart = 0, samples = [], noteKey = null, offKey = 0;
 const GOALS = [5, 10, 15, 20];
@@ -95,18 +95,19 @@ function onR(r) {
   drawGraph();
 }
 function drawGraph() {
-  const cv = $('bGraph'), g = cv.getContext('2d'), W = cv.width, H = cv.height;
+  const cv = $('bGraph'), d = fitCanvas(cv), g = cv.getContext('2d'), W = cv.width, H = cv.height;
   g.clearRect(0, 0, W, H);
   g.fillStyle = '#e3f1ec'; g.fillRect(0, H / 2 - H * 0.18, W, H * 0.36);
   g.strokeStyle = '#1f7a45'; g.beginPath(); g.moveTo(0, H / 2); g.lineTo(W, H / 2); g.stroke();
   const span = Math.max(10, samples.length ? samples[samples.length - 1].t / 1000 + 1 : 10);
-  g.fillStyle = '#a59e8f'; g.font = '12px sans-serif';
-  for (let s = 0; s <= span; s += 5) { const x = s / span * W; g.fillRect(x, H - 6, 1, 6); g.fillText(s + '초', x + 2, H - 8); }
+  g.fillStyle = '#a59e8f'; g.font = (12 * d) + 'px sans-serif';
+  for (let s = 0; s <= span; s += 5) { const x = s / span * W; g.fillRect(x, H - 6 * d, d, 6 * d); g.fillText(s + '초', x + 3 * d, H - 8 * d); }
   if (!samples.length) return;
   const cs = samples.map(s => s.c), m = cs.slice(0, 15).reduce((a, b) => a + b, 0) / Math.min(15, cs.length);
-  g.strokeStyle = '#b35a2c'; g.lineWidth = 3; g.beginPath();
+  g.strokeStyle = '#b35a2c'; g.lineWidth = 3 * d; g.beginPath();
   samples.forEach((s, i) => { const x = s.t / 1000 / span * W, y = H / 2 - Math.max(-60, Math.min(60, s.c - m)) / 60 * (H / 2 - 6); i ? g.lineTo(x, y) : g.moveTo(x, y); });
   g.stroke();
 }
 export function initBreath() { renderBtns(); renderSide(); drawGraph(); onPitch(onR); $('bStart').onclick = start; }
+export function redrawBreath() { drawGraph(); }
 export function stopBreath() { if (phase !== 'idle') finish('stop'); }

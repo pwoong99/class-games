@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>단소 단짝</title>
-<link rel="stylesheet" href="css/style.css?v=2.1">
+<link rel="stylesheet" href="css/style.css?v=2.11">
 </head>
 <body>
 <header id="top">
@@ -64,77 +64,77 @@
   <!-- ================= 소리 점검 ================= -->
   <section id="tab-tuner" class="tab">
     <div class="tunerTop">
-      <div class="bigNote" id="tNote"><b>—</b><span></span></div>
+      <div class="tHead">
+        <div class="bigNote" id="tNote"><b>—</b><span></span></div>
+        <div id="tFing" class="tFing"></div>
+      </div>
       <div class="tStatus" id="tStatus">마이크를 켜고 단소를 불어 보세요</div>
       <div class="needle"><div class="scale"><i></i><i></i><i class="mid"></i><i></i><i></i></div><div class="pin" id="tPin"></div>
         <div class="nlab"><span>낮음</span><span>딱 맞음</span><span>높음</span></div></div>
       <div class="meter"><span>소리 크기</span><i><b id="tLvl"></b></i></div>
     </div>
-    <div class="tunerBody">
-      <div class="panel">
-        <h3>목표 음 연습</h3>
-        <div class="noteBtns" id="targetBtns"></div>
-        <div class="targetBox" id="targetBox"></div>
-      </div>
-      <div class="panel">
-        <h3>지금 낸 음의 운지</h3>
-        <div id="tFing" class="tFing"></div>
-        <canvas id="tGraph" width="600" height="120"></canvas>
-        <div class="hint">선: 최근 5초 동안의 음 높낮이 (가운데 선이 딱 맞음)</div>
-      </div>
+    <div class="panel tTarget">
+      <h3>목표 음 연습</h3>
+      <div class="noteBtns" id="targetBtns"></div>
+      <div class="targetBox" id="targetBox"></div>
+    </div>
+    <div class="panel tGraphBox">
+      <h3>최근 5초 음 높낮이 <span class="hint">(가운데 선이 딱 맞음)</span></h3>
+      <div class="cvBox"><canvas id="tGraph"></canvas></div>
     </div>
     <div class="panel tips" id="tTips"></div>
   </section>
 
   <!-- ================= 긴 소리 ================= -->
   <section id="tab-breath" class="tab">
-    <div class="panel">
-      <h3>긴 소리 내기 (호흡 연습)</h3>
-      <p class="hint">숨을 깊게 들이마신 뒤, 한 음을 흔들리지 않게 최대한 길게 불어요. 어깨에 힘을 빼고, 입김을 가늘고 일정하게 내보내요.</p>
+    <div class="panel bTop">
+      <div><h3>긴 소리 내기 (호흡 연습)</h3>
+      <p class="hint">숨을 깊게 들이마신 뒤, 한 음을 흔들리지 않게 최대한 길게 불어요. 어깨 힘을 빼고 입김을 가늘고 일정하게!</p></div>
       <div class="noteBtns" id="breathBtns"></div>
     </div>
     <div class="breathStage">
       <div class="circle" id="bCircle"><div class="bTime" id="bTime">0.0</div><div class="bMsg" id="bMsg">시작을 눌러요</div></div>
       <div class="bSide">
-        <div id="bFing"></div>
-        <button class="btn big" id="bStart">▶ 시작</button>
-        <div class="bBest" id="bBest"></div>
+        <div class="bRow"><div id="bFing"></div>
+          <div class="bCol"><button class="btn big" id="bStart">▶ 시작</button><div class="bBest" id="bBest"></div></div></div>
+        <div id="bResult"></div>
       </div>
     </div>
-    <canvas id="bGraph" width="760" height="140"></canvas>
-    <div class="panel" id="bResult"></div>
+    <div class="cvBox bGraphBox"><canvas id="bGraph"></canvas></div>
   </section>
 
   <!-- ================= 자세 코치 ================= -->
   <section id="tab-pose" class="tab">
-    <div class="poseMsg" id="pMsg">카메라를 켜면 자세를 함께 살펴봐요</div>
-    <div class="poseStage" id="pStage">
-      <video id="pVideo" playsinline muted></video>
-      <canvas id="pCanvas"></canvas>
-      <div class="pOff" id="pOff">
-        <div style="font-size:7vh">📷</div>
-        <button class="btn big" id="pStart">카메라 켜기</button>
-        <p class="hint">태블릿을 거치대에 세워 <b>얼굴·어깨·단소 잡은 두 손</b>이 화면에 보이게 해 주세요.<br>
-        <b>영상은 이 태블릿 안에서만 분석되고, 저장되거나 어디로도 보내지지 않아요.</b><br>처음 한 번은 AI 모델을 내려받느라 조금 걸려요.</p>
+    <div class="poseMain">
+      <div class="poseMsg" id="pMsg">카메라를 켜면 자세를 함께 살펴봐요</div>
+      <div class="poseStage" id="pStage">
+        <video id="pVideo" playsinline muted></video>
+        <canvas id="pCanvas"></canvas>
+        <div class="pOff" id="pOff">
+          <button class="btn big" id="pStart">카메라 켜기</button>
+          <p class="hint">태블릿을 거치대에 세워 <b>얼굴·어깨·단소 잡은 두 손</b>이 화면에 보이게 해 주세요.<br>
+          <b>영상은 이 태블릿 안에서만 분석되고, 저장되거나 어디로도 보내지지 않아요.</b><br>처음 한 번은 AI 모델을 내려받느라 조금 걸려요.</p>
+        </div>
+        <div class="pSound" id="pSound"></div>
       </div>
-      <div class="pSound" id="pSound"></div>
     </div>
-    <div class="poseCtl">
-      <button class="btn" id="pBase">📌 바른 자세를 기준으로 저장</button>
-      <button class="btn ghost" id="pBaseClear">기준 지우기</button>
-      <button class="chip" id="pDots">점 보기</button>
-      <button class="btn ghost" id="pStop">카메라 끄기</button>
-    </div>
-    <div class="checks" id="pChecks"></div>
+    <aside class="poseSide">
+      <div class="poseCtl">
+        <button class="btn" id="pBase">📌 바른 자세를 기준으로 저장</button>
+        <button class="btn ghost" id="pBaseClear">기준 지우기</button>
+        <button class="chip" id="pDots">점 보기</button>
+        <button class="btn ghost" id="pStop">카메라 끄기</button>
+      </div>
+      <div class="checks" id="pChecks"></div>
+    </aside>
   </section>
 
   <!-- ================= 녹음 ================= -->
   <section id="tab-rec" class="tab">
-    <div class="panel">
-      <h3>녹음하고 다시 듣기</h3>
-      <p class="hint">내 연주를 녹음해서 들어 봐요. 악보 연습 화면의 <b>● 녹음</b>으로도 녹음할 수 있어요.<br>녹음은 이 화면을 닫으면 사라지니, 남기고 싶으면 <b>내려받기</b>를 눌러요.</p>
-      <button class="btn big rec" id="recBig">● 녹음 시작</button>
-      <span class="recTime" id="recTime"></span>
+    <div class="panel recTop">
+      <div><h3>녹음하고 다시 듣기</h3>
+      <p class="hint">내 연주를 녹음해서 들어 봐요. 악보 연습의 <b>● 녹음</b>으로도 녹음할 수 있어요. 녹음은 앱을 닫으면 사라지니, 남기려면 <b>내려받기</b>를 눌러요.</p></div>
+      <div class="recBtnBox"><button class="btn big rec" id="recBig">● 녹음 시작</button><span class="recTime" id="recTime"></span></div>
     </div>
     <div id="recList"></div>
   </section>
@@ -200,9 +200,9 @@
 </div></div>
 
 <div id="toast"></div>
-<footer class="credit" id="credit"><span>만든이: 푸르이든</span><button class="ver" id="verBtn">v2.1</button></footer>
+<footer class="credit" id="credit"><span>만든이: 푸르이든</span><button class="ver" id="verBtn">v2.11</button></footer>
 
-<script type="module" src="js/main.js?v=2.1"></script>
+<script type="module" src="js/main.js?v=2.11"></script>
 <script type="module">
   import { visitCounter } from '../shared/counter.js?v=2';
   visitCounter('danso', document.getElementById('credit'), 'corner');

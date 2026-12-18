@@ -15,3 +15,10 @@ export function showResult({ title, stars, text, onAgain }) {
   $('resClose').onclick = () => modal('result', false);
   modal('result');
 }
+/* 캔버스를 상자 크기에 맞추고 화면 배율을 돌려줌 */
+export function fitCanvas(cv) {
+  const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  const w = Math.max(10, Math.round(r.width * d)), h = Math.max(10, Math.round(r.height * d));
+  if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
+  return d;
+}
