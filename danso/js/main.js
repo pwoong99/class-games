@@ -15,8 +15,9 @@ import { initMe, showMe } from './me.js';
 import { award, stat, useAccount, clearAccount, getAccount } from './game.js';
 import { restore, login, logout, loadProfile, saveProfile, flush } from './cloud.js';
 
-const VERSION = 'v2.42';
+const VERSION = 'v2.43';
 const CHANGELOG = [
+  { v:'v2.43', date:'2026-12-21', items:['메뉴 순서를 내 단짝 → 자세 코치 → 소리 점검 → 긴 소리 → 악보 연습 → 녹음으로 바꾸고, 들어가면 내 단짝부터 보여요','메뉴 글자를 단추 가운데로 맞췄어요'] },
   { v:'v2.42', date:'2026-12-21', items:['버전·바뀐 점·방문자 수·관리 톱니바퀴는 첫 화면에만 보여요. 로그인한 뒤 화면은 더 넓게 써요'] },
   { v:'v2.41', date:'2026-12-21', items:['아래 “만든이” 왼쪽에 톱니바퀴를 넣었어요. 누르면 선생님 관리 페이지로 가요'] },
   { v:'v2.4', date:'2026-12-21', items:[
@@ -169,7 +170,7 @@ async function enter(acc) {
   try { data = await loadProfile(acc.key); } catch (e) { console.warn(e); }
   useAccount(acc, data, saveProfile);
   $('startScreen').classList.remove('on');
-  showTab('score'); showScore();
+  showTab('me');
   toast(acc.isNew ? `${acc.name}, 환영해요! 계정을 만들었어요` : `${acc.name}, 반가워요!`);
 }
 async function doLogin() {

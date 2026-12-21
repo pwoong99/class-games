@@ -139,3 +139,4 @@ nav{padding:.6vh 1.4vw .2vh}
 .startBox h1{font-size:min(2.6em,6vh)}
 .startBox input{padding:.55em .9em}
 .startFoot{margin-top:1.2vh}
+nav button{justify-content:center;text-align:center}
