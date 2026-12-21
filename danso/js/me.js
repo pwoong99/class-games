@@ -3,7 +3,7 @@
    그림(img/avatar/…)이 아직 없으면 기본 캐릭터 그림과 이름 카드로 보여 줘요.
    ========================================================= */
 import { CATS, CAT, SKINS, LAYERS, partSrc } from './avatar-data.js';
-import { profile, progress, onGame, setAvatar, setName, RULES, CAPS, LEVELS, TITLES, MAX_LV } from './game.js';
+import { profile, progress, onGame, setAvatar, RULES, CAPS, LEVELS, TITLES } from './game.js';
 import { $, modal, esc } from './ui.js';
 
 const UI_CATS = [{ id:'skin', name:'피부색' }, ...CATS.map(c => ({ id:c.id, name:c.name }))];
@@ -52,7 +52,7 @@ export async function renderAvatar(box, av = profile.avatar, { note = true } = {
 /* ---------- 머리 위 레벨 칩 ---------- */
 export function renderChip() {
   const p = progress();
-  $('lvChip').innerHTML = `<b>Lv.${p.lv}</b><i><u style="width:${p.pct}%"></u></i>`;
+  $('lvChip').innerHTML = `<b>Lv.${p.lv}</b><span class="chipName">${esc(profile.name || '')}</span><i><u style="width:${p.pct}%"></u></i>`;
   $('lvChip').title = `${p.title} — ${p.need ? `다음 레벨까지 ${p.need - p.cur}점` : '최고 레벨'}`;
 }
 
@@ -65,7 +65,7 @@ function renderInfo() {
   $('meXp').textContent = p.need ? `${profile.xp}점 · 다음 레벨까지 ${p.need - p.cur}점` : `${profile.xp}점 · 최고 레벨!`;
   const got = profile.day && profile.got ? Object.entries(profile.got).reduce((a, [, v]) => a + v, 0) : 0;
   $('meToday').textContent = `오늘 얻은 점수 ${got}점`;
-  if (document.activeElement !== $('meName')) $('meName').value = profile.name || '';
+  $('meName').textContent = profile.name || '손님';
 }
 function renderCats() {
   $('avCats').innerHTML = UI_CATS.map(c => `<button data-c="${c.id}" class="${c.id === curCat ? 'on' : ''}">${c.name}</button>`).join('');
@@ -114,7 +114,6 @@ function levelUp(e) {
 export function initMe(goTab) {
   renderCats(); renderItems(); renderInfo(); renderChip(); renderRules();
   renderAvatar($('avBig'));
-  $('meName').addEventListener('input', () => setName($('meName').value));
   $('rulesBtn').onclick = () => modal('rules');
   $('rulesClose').onclick = () => modal('rules', false);
   $('lvChip').onclick = () => goTab('me');

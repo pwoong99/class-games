@@ -30,7 +30,25 @@ function load() {
            avatar:{ ...DEFAULT_AVATAR, ...(p.avatar || {}) } };
 }
 export const profile = load();
-export function save() { try { localStorage.setItem(KEY, JSON.stringify(profile)); } catch (_) {} }
+/* 계정으로 들어오면 Firebase에, 아니면(연결 실패 등) 이 기기에 저장 */
+let account = null, remoteSave = null;
+export function getAccount() { return account; }
+export function save() {
+  if (account && remoteSave) { remoteSave(account.key, profile); return; }
+  try { localStorage.setItem(KEY, JSON.stringify(profile)); } catch (_) {}
+}
+function replaceProfile(p) {
+  Object.keys(profile).forEach(k => delete profile[k]);
+  Object.assign(profile, { name:'', xp:0, day:'', got:{}, stats:{ follow:0, beat:0, notes:0, breathBest:0, rec:0, days:0 }, ...p,
+    avatar:{ ...DEFAULT_AVATAR, ...((p && p.avatar) || {}) } });
+}
+export function useAccount(acc, data, saver) {
+  account = acc; remoteSave = saver;
+  replaceProfile({ ...(data || {}), name:acc.name });
+  if (!data) save();                       // 새 계정이면 처음 기록 만들기
+  emit({ type:'reset' });
+}
+export function clearAccount() { account = null; remoteSave = null; replaceProfile(load()); emit({ type:'reset' }); }
 
 export function levelOf(xp) { let lv = 1; for (let i = 1; i <= MAX_LV; i++) if (xp >= LEVELS[i]) lv = i; return lv; }
 export function progress(xp = profile.xp) {

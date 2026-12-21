@@ -12,10 +12,15 @@ import { initPosture, stopCamera, isCameraOn } from './posture.js';
 import { $, toast, modal, esc } from './ui.js';
 import { getSetting, setSetting } from './data.js';
 import { initMe, showMe } from './me.js';
-import { award, stat, resetProfile } from './game.js';
+import { award, stat, useAccount, clearAccount, getAccount } from './game.js';
+import { restore, login, logout, loadProfile, saveProfile, flush } from './cloud.js';
 
-const VERSION = 'v2.2';
+const VERSION = 'v2.3';
 const CHANGELOG = [
+  { v:'v2.3', date:'2026-12-21', items:[
+    '첫 화면: 이름과 비밀번호(숫자 4자리)를 쓰고 들어와요. 처음 쓰는 이름이면 새 계정이 만들어져요',
+    '점수·레벨·꾸미기가 학생 계정에 저장돼서, 다른 태블릿에서 들어와도 그대로예요',
+    '내 단짝 화면과 설정에 “나가기”가 생겼어요' ]},
   { v:'v2.2', date:'2026-12-21', items:[
     '내 단짝: 나만의 아바타를 꾸며요 (피부색·얼굴형·눈·전통 머리 모양·머리 장식·한복·장신구·단소 장식·배경)',
     '점수와 레벨: 연습할 때마다 점수를 얻고, 레벨이 오르면 칭호와 새 꾸미기가 열려요 (Lv.1 새싹 소리꾼 ~ Lv.12 단소 명인)',
@@ -151,6 +156,52 @@ document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e =
 scoreHooks({ ensureMic, onRecChange:it => { recAward(it); renderRecs(); } });
 breathHooks({ ensureMic });
 initScore(); initTuner(); initBreath(); initPosture(); renderRecs(); initMe(showTab);
-$('resetMe').onclick = () => { if (confirm('이 태블릿의 점수·레벨·꾸미기를 모두 지울까요?')) { resetProfile(); toast('처음부터 시작해요'); } };
+
+/* ---------- 첫 화면 · 계정 ---------- */
+$('startVer').textContent = VERSION;
+async function enter(acc) {
+  let data = null;
+  try { data = await loadProfile(acc.key); } catch (e) { console.warn(e); }
+  useAccount(acc, data, saveProfile);
+  $('startScreen').classList.remove('on');
+  showTab('score'); showScore();
+  toast(acc.isNew ? `${acc.name}, 환영해요! 계정을 만들었어요` : `${acc.name}, 반가워요!`);
+}
+async function doLogin() {
+  const name = $('loginName').value, pin = $('loginPin').value.trim(), err = $('loginErr');
+  err.textContent = '확인하는 중…'; $('loginBtn').disabled = true;
+  try {
+    const acc = await login(name, pin, nm => Promise.resolve(confirm(`“${nm}”은(는) 처음 보는 이름이에요.\n이 이름과 비밀번호로 새로 만들까요?`)));
+    if (!acc) { err.textContent = '이름을 다시 확인해 주세요'; return; }
+    err.textContent = ''; $('loginPin').value = '';
+    await enter(acc);
+  } catch (e) { err.textContent = e.message || '연결이 안 돼요. 잠시 뒤 다시 해 주세요'; console.warn(e); }
+  finally { $('loginBtn').disabled = false; }
+}
+$('loginBtn').onclick = doLogin;
+['loginName', 'loginPin'].forEach(id => $(id).addEventListener('keydown', e => { if (e.key === 'Enter') doLogin(); }));
+$('loginPin').addEventListener('input', () => { $('loginPin').value = $('loginPin').value.replace(/\D/g, '').slice(0, 4); });
+$('guestBtn').onclick = () => { clearAccount(); $('startScreen').classList.remove('on'); toast('연결 없이 연습해요. 기록은 이 태블릿에만 남아요', 3000); };
+async function doLogout() {
+  stopScore(); stopBreath(); if (isCameraOn()) stopCamera();
+  if (isRecording()) await stopRec();
+  await flush(); await logout(); clearAccount();
+  modal('settings', false);
+  $('loginName').value = ''; $('loginPin').value = ''; $('loginErr').textContent = '';
+  $('startScreen').classList.add('on');
+}
+$('logoutBtn').onclick = doLogout; $('logoutBtn2').onclick = doLogout;
+(async () => {
+  $('loginErr').textContent = '연결하는 중…';
+  try {
+    const acc = await restore();
+    $('loginErr').textContent = '';
+    if (acc) await enter(acc);
+  } catch (e) {
+    console.warn(e);
+    $('loginErr').textContent = '인터넷(Firebase)에 연결하지 못했어요.';
+    $('guestBtn').hidden = false;
+  }
+})();
 document.addEventListener('pointerdown', () => audio(), { once:true });
 window.__danso = { mic };

@@ -4,9 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>단소 단짝</title>
-<link rel="stylesheet" href="css/style.css?v=2.2">
+<link rel="stylesheet" href="css/style.css?v=2.3">
 </head>
 <body>
+<div class="start on" id="startScreen">
+  <div class="startBox">
+    <div class="startLogo">🎋</div>
+    <h1>단소 단짝</h1>
+    <p class="startSub">진짜 단소를 불면, 태블릿이 듣고 함께 연습해 줘요</p>
+    <label>이름<input id="loginName" maxlength="12" autocomplete="off" placeholder="예: 홍길동"></label>
+    <label>비밀번호 <span class="hint">(숫자 4자리)</span><input id="loginPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••"></label>
+    <div class="err" id="loginErr"></div>
+    <button class="btn big" id="loginBtn">들어가기</button>
+    <p class="hint">처음 왔다면 내 이름과 비밀번호를 정해서 들어와요.<br>비밀번호는 꼭 기억해 두세요!</p>
+    <button class="linkBtn" id="guestBtn" hidden>인터넷 연결 없이 연습하기 (기록이 이 기기에만 남아요)</button>
+  </div>
+  <div class="startFoot">만든이: 푸르이든 · <span id="startVer"></span></div>
+</div>
 <header id="top">
   <div class="brand">🎋 단소 단짝</div>
   <div class="topRight">
@@ -145,7 +159,7 @@
     <div class="meCard">
       <div class="avBox" id="avBig"></div>
       <div class="meInfo">
-        <input id="meName" maxlength="12" placeholder="이름을 써요">
+        <div class="meNameRow"><b id="meName"></b><button class="btn ghost" id="logoutBtn">나가기</button></div>
         <div class="meLvRow"><span class="meLv" id="meLv">Lv.1</span><span class="meTitle" id="meTitle"></span></div>
         <div class="meBarBox"><i id="meBar"></i></div>
         <div class="meXp" id="meXp"></div>
@@ -204,9 +218,9 @@
     <div class="row"><span>작게</span><input type="range" id="jvol" min="0" max="1.5" step="0.05" class="grow"><span>크게</span></div>
   </div>
   <div class="panel">
-    <h3>내 단짝 기록</h3>
-    <div class="row"><button class="btn ghost danger" id="resetMe">점수·레벨·꾸미기 처음부터</button></div>
-    <p class="hint">이 태블릿에 저장된 점수와 꾸미기가 모두 지워져요. 다른 학생이 이 태블릿을 쓸 때 사용해요.</p>
+    <h3>다른 학생으로 바꾸기</h3>
+    <div class="row"><button class="btn ghost" id="logoutBtn2">나가기 (첫 화면으로)</button></div>
+    <p class="hint">점수와 꾸미기는 각자 계정에 저장돼요. 태블릿을 다른 학생에게 넘길 때 나가기를 눌러요.</p>
   </div>
   <div class="btns"><button class="btn main" id="setClose">닫기</button></div>
 </div></div>
@@ -237,9 +251,9 @@
 </div></div>
 <div class="xpPop" id="xpPop"></div>
 <div id="toast"></div>
-<footer class="credit" id="credit"><span>만든이: 푸르이든</span><button class="ver" id="verBtn">v2.2</button></footer>
+<footer class="credit" id="credit"><span>만든이: 푸르이든</span><button class="ver" id="verBtn">v2.3</button></footer>
 
-<script type="module" src="js/main.js?v=2.2"></script>
+<script type="module" src="js/main.js?v=2.3"></script>
 <script type="module">
   import { visitCounter } from '../shared/counter.js?v=2';
   visitCounter('danso', document.getElementById('credit'), 'corner');

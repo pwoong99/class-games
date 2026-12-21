@@ -424,3 +424,24 @@ table.rules td:last-child{font-weight:900;color:#c07a00;white-space:nowrap}
 .meCard,.meInfo,.avPanel{min-width:0}
 #meName{width:100%}
 @media (orientation:portrait){ #tab-me.on{grid-template-columns:minmax(0,1fr)} }
+
+/* ===== v2.3: 첫 화면 ===== */
+.start{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;
+  background:radial-gradient(circle at 50% 20%,#fffaf0,#efe4cc);padding:4vw}
+.start.on{display:flex}
+.startBox{background:#fff;border-radius:1.6em;padding:2.2em 2.4em;width:min(92vw,460px);display:flex;flex-direction:column;gap:.9em;align-items:stretch;text-align:center;box-shadow:0 1.5vh 4vh rgba(90,60,20,.15)}
+.startLogo{font-size:3.4em;line-height:1}
+.startBox h1{font-size:2.1em;letter-spacing:-1px}
+.startSub{color:var(--sub);font-size:.95em;margin-top:-.4em}
+.startBox label{display:flex;flex-direction:column;gap:.35em;text-align:left;font-weight:800}
+.startBox input{border:2px solid var(--line);border-radius:.7em;padding:.7em .9em;font-size:1.2em;font-weight:800}
+.startBox input:focus{outline:none;border-color:var(--accent)}
+#loginPin{letter-spacing:.5em}
+.startBox .err{text-align:center}
+.linkBtn{border:none;background:none;color:var(--sub);text-decoration:underline;font-size:.85em}
+.startFoot{margin-top:1.2em;color:#a59e8f;font-size:.8em}
+.meNameRow{display:flex;align-items:center;justify-content:space-between;gap:.6em}
+.meNameRow b{font-size:1.3em}
+.meNameRow .btn{padding:.35em .9em;font-size:.85em}
+.chipName{font-size:.85em;max-width:5em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.meNameRow #meName{border:none;padding:0;width:auto;font-size:1.3em}
