@@ -11,15 +11,20 @@ export const MAX_LV = LEVELS.length - 1;
 export const TITLES = ['', '새싹 소리꾼', '대나무 꼬마', '첫 소리 새내기', '가락 탐험가', '장단 친구', '정간보 해결사',
   '단소 소리꾼', '풍류 선비', '국악 재주꾼', '소리 명인', '바람 명인', '단소 명인'];
 /* 하루 한도 (활동별) */
-export const CAPS = { score:250, tuner:40, breath:60, pose:30, rec:15, daily:5 };
+export const CAPS = { score:250, tuner:40, breath:60, pose:30, rec:15, daily:5, mission:200, rangeday:5, photo:10, review:15, teacher:60 };
 export const RULES = [
   ['출석', '그날 처음 연습하면', '+5'],
   ['기다려 주는 연습', '곡을 끝까지 불면 (별 하나에 +5)', '+15~25'],
   ['반주 맞춰 불기', '맞게 분 비율에 따라, 90% 넘으면 보너스', '+5~25'],
+  ['소리 미션', '낮은·높은 소리 미션을 처음 성공하면 (미션마다 한 번)', '+10~25'],
+  ['오늘의 음역 점검', '하루 한 번, 낮은 소리와 높은 소리를 모두 내면', '+5'],
   ['목표 음 연습', '목표 음을 1.5초 유지할 때마다', '+2'],
   ['긴 소리', '1초에 1점(최대 20), 새 기록이면 +10', '+1~30'],
   ['자세 코치', '바른 자세로 10초 불 때마다', '+3'],
   ['녹음', '5초 넘게 녹음하면', '+3'],
+  ['자세 사진', '자세 사진을 친구·선생님께 보내면 (하루 2장까지)', '+5'],
+  ['친구 자세 평가', '친구 사진에 별과 칭찬 스티커를 보내면 (하루 5번까지)', '+3'],
+  ['선생님 평가', '선생님이 내 자세 사진에 주신 점수', '+5~20'],
 ];
 
 const today = () => { const d = new Date(); return `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`; };
@@ -57,8 +62,10 @@ export function progress(xp = profile.xp) {
   const cur = xp - LEVELS[lv], need = LEVELS[lv + 1] - LEVELS[lv];
   return { lv, title:TITLES[lv], cur, need, pct:Math.round(cur / need * 100) };
 }
+/* 관리자 설정: 아바타 꾸미기를 레벨과 상관없이 모두 열기 (기본: 열기) */
+export const flags = { avatarOpen:true };
 export function unlockedAt(lv) {
-  const out = [];
+  const out = []; if (flags.avatarOpen) return out;
   CATS.forEach(c => c.items.forEach(it => { if (it.lv === lv && it.id !== 'none') out.push({ cat:c.name, ...it }); }));
   return out;
 }

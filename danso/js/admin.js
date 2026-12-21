@@ -21,7 +21,7 @@ async function init() {
   const app = appM.initializeApp(FB_CONFIG, 'danso-admin');     // 학생 화면 로그인과 따로
   auth = A.getAuth(app); db = F.getFirestore(app);
   A.onAuthStateChanged(auth, u => {
-    if (u && !u.isAnonymous) { $('adWho').textContent = u.email; $('adLogout').hidden = false; $('adLogin').hidden = true; $('adPanel').hidden = false; loadAll(); }
+    if (u && !u.isAnonymous) { $('adWho').textContent = u.email; $('adLogout').hidden = false; $('adLogin').hidden = true; $('adPanel').hidden = false; loadAll(); loadSettings(); loadPhotos(); }
     else { $('adWho').textContent = ''; $('adLogout').hidden = true; $('adLogin').hidden = false; $('adPanel').hidden = true; }
   });
 }
@@ -177,7 +177,15 @@ async function act(a, key) {
     await F.setDoc(F.doc(db, 'danso_profiles', key), { name:u.name, xp:0, day:'', got:{}, stats:{}, avatar:pr.avatar || {}, updatedAt:F.serverTimestamp() });
     toast('점수를 처음부터로 바꿨어요'); await loadAll();
   } else if (a === 'del') {
-    if (!confirm(`${u.name} 학생 계정을 지울까요?\n이름·비밀번호·점수·꾸미기가 모두 지워지고 되돌릴 수 없어요.`)) return;
+    if (!confirm(`${u.name} 학생 계정을 지울까요?\n이름·비밀번호·점수·꾸미기·자세 사진이 모두 지워지고 되돌릴 수 없어요.`)) return;
+    for (const col of ['danso_photos', 'danso_photos_t']) {
+      const ps = await F.getDocs(F.query(F.collection(db, col), F.where('key', '==', key)));
+      for (const d of ps.docs) await F.deleteDoc(d.ref);
+    }
+    for (const f of ['owner', 'from']) {
+      const rs = await F.getDocs(F.query(F.collection(db, 'danso_reviews'), F.where(f, '==', key)));
+      for (const d of rs.docs) await F.deleteDoc(d.ref).catch(() => {});
+    }
     const b = F.writeBatch(db);
     b.delete(F.doc(db, 'danso_users', key)); b.delete(F.doc(db, 'danso_pins', key)); b.delete(F.doc(db, 'danso_profiles', key));
     const ses = await F.getDocs(F.query(F.collection(db, 'danso_sessions'), F.where('key', '==', key)));
@@ -210,3 +218,91 @@ $('adReload').onclick = loadAll;
 $('adShowPins').onclick = () => { showPins = !showPins; $('adShowPins').classList.toggle('on', showPins); $('adShowPins').textContent = showPins ? '비밀번호 숨기기' : '비밀번호 보기'; render(); };
 $('adSearch').oninput = render; $('adSort').onchange = render;
 init().catch(e => { console.error(e); $('adErr').textContent = '인터넷(Firebase)에 연결하지 못했어요'; });
+
+/* ---------- 설정: 아바타 꾸미기 모두 열기 ---------- */
+async function loadSettings() {
+  try {
+    const s = await F.getDoc(F.doc(db, 'danso_settings', 'app'));
+    setAvUI(!s.exists() || s.data().avatarOpen !== false);
+  } catch (e) { $('adAvTxt').textContent = '(규칙 확인 필요)'; }
+}
+function setAvUI(open) { $('adAvOpen').checked = open; $('adAvTxt').textContent = open ? '모두 열림' : '레벨에 따라 열림'; }
+$('adAvOpen').onchange = async () => {
+  const open = $('adAvOpen').checked;
+  try {
+    await F.setDoc(F.doc(db, 'danso_settings', 'app'), { avatarOpen:open, updatedAt:F.serverTimestamp() });
+    setAvUI(open); toast(open ? '아바타 꾸미기를 모두 열었어요 (학생이 다시 들어오면 적용)' : '이제 레벨에 따라 열려요 (학생이 다시 들어오면 적용)', 3200);
+  } catch (e) { setAvUI(!open); toast('바꾸지 못했어요: ' + (e.code || e.message)); }
+};
+
+/* ---------- 탭 ---------- */
+document.querySelectorAll('.adTabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('.adTabs button').forEach(x => x.classList.toggle('on', x === b));
+  $('adStudents').hidden = b.dataset.t !== 'students'; $('adPhotos').hidden = b.dataset.t !== 'photos';
+  if (b.dataset.t === 'photos') loadPhotos();
+});
+
+/* ---------- 자세 사진 평가 ---------- */
+const CRIT = ['바른 몸', '단소 잡기', '입 모양·표정'];
+const T_MSGS = ['자세가 아주 바르구나! 👍', '단소를 몸 가운데로 똑바로 잡아 보자', '허리를 쭉 펴고 어깨 힘을 빼 보자', '왼손이 위, 오른손이 아래로 잡아 보자', '입술을 편하게 다물고 취구에 대 보자', '손가락으로 구멍을 꼭 막아 보자'];
+let photos = [], reviews = [];
+const tms = v => (v && v.toMillis ? v.toMillis() : 0);
+const when = v => { const t = tms(v); if (!t) return ''; const d = new Date(t); return `${d.getMonth() + 1}/${d.getDate()} ${d.getHours()}:${String(d.getMinutes()).padStart(2, '0')}`; };
+async function loadPhotos() {
+  try {
+    const [a, t, r] = await Promise.all(['danso_photos', 'danso_photos_t', 'danso_reviews'].map(c => F.getDocs(F.collection(db, c))));
+    photos = [...a.docs.map(d => ({ id:d.id, col:'danso_photos', ...d.data() })), ...t.docs.map(d => ({ id:d.id, col:'danso_photos_t', ...d.data() }))]
+      .sort((x, y) => tms(y.at) - tms(x.at));
+    reviews = r.docs.map(d => ({ id:d.id, ...d.data() }));
+    const names = [...new Set(photos.map(p => p.name))].sort((a, b) => a.localeCompare(b, 'ko'));
+    const cur = $('phWho').value;
+    $('phWho').innerHTML = '<option value="">모든 학생</option>' + names.map(n => `<option ${n === cur ? 'selected' : ''}>${esc(n)}</option>`).join('');
+    const todo = photos.filter(p => !p.tfb).length; $('adPhNew').textContent = todo || '';
+    renderPhotos();
+  } catch (e) { console.error(e); $('phGrid').innerHTML = `<div class="empty">사진을 불러오지 못했어요 (${esc(e.code || e.message)})<br><span class="hint">Firestore 규칙에 자세 사진 부분이 들어갔는지 확인해 주세요.</span></div>`; }
+}
+function renderPhotos() {
+  const f = $('phFilter').value, who = $('phWho').value;
+  const list = photos.filter(p => (!who || p.name === who) && (f === 'all' || (f === 'todo' && !p.tfb) || (f === 'done' && p.tfb) || (f === 'teacher' && p.col === 'danso_photos_t')));
+  if (!list.length) { $('phGrid').innerHTML = '<div class="empty">보여 줄 사진이 없어요</div>'; return; }
+  $('phGrid').innerHTML = list.map(p => {
+    const rs = reviews.filter(r => r.photo === p.id), t = p.tfb || {};
+    const avg = i => rs.length ? (rs.reduce((a, r) => a + (r.stars[i] || 0), 0) / rs.length).toFixed(1) : '-';
+    const wc = {}; rs.forEach(r => (r.words || []).forEach(w => wc[w] = (wc[w] || 0) + 1));
+    const ok = (p.checks || []).filter(c => c.s === 'ok').length, warn = (p.checks || []).filter(c => c.s === 'warn');
+    return `<div class="phCard ${p.tfb ? 'done' : ''}" data-id="${p.id}">
+      <img src="${p.img}" alt="">
+      <div class="phInfo">
+        <div class="phTop"><b>${esc(p.name)}</b><span class="hint">${when(p.at)}</span><span class="tag">${p.col === 'danso_photos' ? '친구·선생님' : '선생님께만'}</span></div>
+        ${p.ask && p.ask.length ? `<div class="phAsk">봐 주세요: <b>${p.ask.map(esc).join(', ')}</b></div>` : ''}
+        <div class="phAi">${(p.checks || []).length ? `AI 점검: ✅ ${ok}${warn.length ? ` · ⚠️ ${warn.map(c => esc(c.t)).join(', ')}` : ''}` : 'AI 점검 결과 없음'}</div>
+        ${p.col === 'danso_photos' ? `<div class="phPeer">친구 평가 ${rs.length}명${rs.length ? ' · ' + CRIT.map((c, i) => `${c} ★${avg(i)}`).join(' · ') : ''}
+          ${Object.keys(wc).length ? `<br><span class="hint">${Object.entries(wc).map(([w, n]) => `${esc(w)}×${n}`).join('  ')}</span>` : ''}</div>` : ''}
+        <div class="phForm">
+          <span class="phStars">${[1, 2, 3].map(n => `<button data-n="${n}" class="${(t.stars || 0) >= n ? 'on' : ''}">★</button>`).join('')}</span>
+          <select class="phPts">${[0, 5, 10, 15, 20].map(n => `<option value="${n}" ${(t.pts || 0) === n ? 'selected' : ''}>${n ? '+' + n + '점' : '점수 없음'}</option>`).join('')}</select>
+          ${p.claimed ? '<span class="hint">학생이 점수 받음</span>' : ''}
+        </div>
+        <div class="phMsgs">${T_MSGS.map(m => `<button class="chip" data-m="${esc(m)}">${esc(m)}</button>`).join('')}</div>
+        <textarea class="phMsg" maxlength="120" placeholder="학생에게 한마디 (120자까지)">${esc(t.msg || '')}</textarea>
+        <div class="phBtns"><button class="btn ghost danger" data-a="del">사진 지우기</button><span style="flex:1"></span><button class="btn main" data-a="save">${p.tfb ? '평가 고치기' : '평가 저장'}</button></div>
+      </div></div>`;
+  }).join('');
+  $('phGrid').querySelectorAll('.phCard').forEach(card => {
+    const p = photos.find(x => x.id === card.dataset.id); let st = (p.tfb && p.tfb.stars) || 0;
+    card.querySelectorAll('.phStars button').forEach(b => b.onclick = () => { st = +b.dataset.n; card.querySelectorAll('.phStars button').forEach(x => x.classList.toggle('on', +x.dataset.n <= st)); });
+    card.querySelectorAll('.phMsgs button').forEach(b => b.onclick = () => { const ta = card.querySelector('.phMsg'); ta.value = (ta.value ? ta.value + ' ' : '') + b.dataset.m; });
+    card.querySelector('[data-a="save"]').onclick = async () => {
+      if (!st) { toast('별을 1~3개 골라 주세요'); return; }
+      const tfb = { stars:st, msg:card.querySelector('.phMsg').value.trim().slice(0, 120), pts:+card.querySelector('.phPts').value, at:F.serverTimestamp() };
+      try { await F.updateDoc(F.doc(db, p.col, p.id), { tfb }); toast(`${p.name}에게 평가를 남겼어요`); await loadPhotos(); }
+      catch (e) { toast('저장하지 못했어요: ' + (e.code || e.message)); }
+    };
+    card.querySelector('[data-a="del"]').onclick = async () => {
+      if (!confirm(`${p.name}의 이 사진을 지울까요?`)) return;
+      for (const r of reviews.filter(r => r.photo === p.id)) await F.deleteDoc(F.doc(db, 'danso_reviews', r.id)).catch(() => {});
+      await F.deleteDoc(F.doc(db, p.col, p.id)); toast('사진을 지웠어요'); await loadPhotos();
+    };
+  });
+}
+$('phFilter').onchange = renderPhotos; $('phWho').onchange = renderPhotos; $('phReload').onclick = loadPhotos;

@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>단소 단짝 — 선생님 관리</title>
 <link rel="stylesheet" href="css/style.css?v=2.4">
-<link rel="stylesheet" href="css/theme.css?v=2.4">
-<link rel="stylesheet" href="css/admin.css?v=2.4">
+<link rel="stylesheet" href="css/theme.css?v=2.6">
+<link rel="stylesheet" href="css/admin.css?v=2.6">
 </head>
 <body class="adminBody">
 <header class="adHead">
@@ -29,6 +29,13 @@
 
   <!-- 학생 관리 -->
   <section class="adPanel" id="adPanel" hidden>
+    <div class="adTabs">
+      <button class="on" data-t="students">학생 관리</button>
+      <button data-t="photos">자세 사진 평가<em id="adPhNew"></em></button>
+      <span style="flex:1"></span>
+      <label class="adSwitch" title="끄면 학생 레벨에 따라 아바타 꾸미기가 열려요"><input type="checkbox" id="adAvOpen"><i></i><span>아바타 꾸미기 <b id="adAvTxt">…</b></span></label>
+    </div>
+    <div id="adStudents">
     <div class="adSummary" id="adSummary"></div>
     <div class="adBar">
       <input id="adSearch" placeholder="이름 찾기">
@@ -54,6 +61,22 @@
       </table>
       <div class="empty" id="adEmpty" hidden>아직 학생이 없어요. 학생이 첫 화면에서 이름과 비밀번호를 정해 들어오거나, “+ 학생 추가”로 만들 수 있어요.</div>
     </div>
+    </div>
+    <div id="adPhotos" hidden>
+      <div class="adBar">
+        <select id="phFilter">
+          <option value="todo">아직 평가 안 한 사진</option>
+          <option value="all">모든 사진</option>
+          <option value="teacher">선생님께만 보낸 사진</option>
+          <option value="done">평가한 사진</option>
+        </select>
+        <select id="phWho"><option value="">모든 학생</option></select>
+        <span class="hint">학생 한 명당 최근 사진 6장까지 남아요. 점수를 주면 학생이 다음에 들어올 때 받아요.</span>
+        <span style="flex:1"></span>
+        <button class="btn ghost" id="phReload">↻</button>
+      </div>
+      <div class="phGrid" id="phGrid"></div>
+    </div>
   </section>
 </main>
 
@@ -67,6 +90,6 @@
 
 <div id="printArea"></div>
 <div id="toast"></div>
-<script type="module" src="js/admin.js?v=2.4"></script>
+<script type="module" src="js/admin.js?v=2.6"></script>
 </body>
 </html>

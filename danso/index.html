@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>단소 단짝</title>
 <link rel="stylesheet" href="css/style.css?v=2.42">
-<link rel="stylesheet" href="css/theme.css?v=2.43">
+<link rel="stylesheet" href="css/theme.css?v=2.6">
 </head>
 <body>
 <div class="start on" id="startScreen">
@@ -20,7 +20,7 @@
     <p class="hint">처음 왔다면 내 이름과 비밀번호를 정해서 들어와요.<br>비밀번호는 꼭 기억해 두세요!</p>
     <button class="linkBtn" id="guestBtn" hidden>인터넷 연결 없이 연습하기 (기록이 이 기기에만 남아요)</button>
   </div>
-  <div class="startFoot"><a class="adminGear" href="admin.html" title="선생님 관리 페이지" aria-label="선생님 관리 페이지">⚙️</a><span>만든이: 푸르이든</span><button class="ver" id="verBtn">v2.5</button></div>
+  <div class="startFoot"><a class="adminGear" href="admin.html" title="선생님 관리 페이지" aria-label="선생님 관리 페이지">⚙️</a><span>만든이: 푸르이든</span><button class="ver" id="verBtn">v2.6</button></div>
 </div>
 <header id="top">
   <div class="brand"><svg class="mascot" viewBox="0 0 100 120" aria-hidden="true"><path d="M58 14 q16 -12 30 -6 q-10 14 -30 10z" fill="#6fd3a3" stroke="#2f7d5f" stroke-width="3" stroke-linejoin="round"/><rect x="30" y="12" width="40" height="102" rx="20" fill="#9be3c1" stroke="#2f7d5f" stroke-width="4"/><path d="M33 48 h34 M33 88 h34" stroke="#2f7d5f" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M40 13 q10 10 20 0" fill="#fff8ec" stroke="#2f7d5f" stroke-width="3"/><circle cx="42" cy="32" r="3.6" fill="#3d3328"/><circle cx="58" cy="32" r="3.6" fill="#3d3328"/><circle cx="43.2" cy="30.8" r="1.2" fill="#fff"/><circle cx="59.2" cy="30.8" r="1.2" fill="#fff"/><ellipse cx="37" cy="40" rx="4.5" ry="3" fill="#ff9a8a" opacity=".75"/><ellipse cx="63" cy="40" rx="4.5" ry="3" fill="#ff9a8a" opacity=".75"/><path d="M45 39 q5 5 10 0" fill="none" stroke="#3d3328" stroke-width="2.6" stroke-linecap="round"/><circle cx="50" cy="62" r="4.5" fill="#2f7d5f"/><circle cx="50" cy="76" r="4.5" fill="#2f7d5f"/><circle cx="50" cy="100" r="4.5" fill="#2f7d5f"/><path d="M30 70 q-12 -2 -14 -12 M70 70 q12 -2 14 -12" fill="none" stroke="#2f7d5f" stroke-width="4" stroke-linecap="round"/></svg>단소 단짝</div>
@@ -91,9 +91,17 @@
       <div class="meter"><span>소리 크기</span><i><b id="tLvl"></b></i></div>
     </div>
     <div class="panel tTarget">
-      <h3>목표 음 연습</h3>
-      <div class="noteBtns" id="targetBtns"></div>
-      <div class="targetBox" id="targetBox"></div>
+      <div class="tModes" id="tModes"><button data-m="mission" class="on">낮은·높은 소리 미션</button><button data-m="target">목표 음 연습</button></div>
+      <div class="tmPane" id="tmMission">
+        <div class="mHead"><span class="hint">한 음을 <b>1.5초</b> 이어서 내면 ✔ 표시돼요</span><b class="mCount" id="mCount"></b></div>
+        <div class="mRange" id="mRange"></div>
+        <div class="mLive" id="mLive"></div>
+        <div class="mList" id="mList"></div>
+      </div>
+      <div class="tmPane" id="tmTarget" hidden>
+        <div class="noteBtns" id="targetBtns"></div>
+        <div class="targetBox" id="targetBox"></div>
+      </div>
     </div>
     <div class="panel tGraphBox">
       <h3>최근 5초 음 높낮이 <span class="hint">(가운데 선이 딱 맞음)</span></h3>
@@ -130,12 +138,17 @@
         <div class="pOff" id="pOff">
           <button class="btn big" id="pStart">카메라 켜기</button>
           <p class="hint">태블릿을 거치대에 세워 <b>얼굴·어깨·단소 잡은 두 손</b>이 화면에 보이게 해 주세요.<br>
-          <b>영상은 이 태블릿 안에서만 분석되고, 저장되거나 어디로도 보내지지 않아요.</b><br>처음 한 번은 AI 모델을 내려받느라 조금 걸려요.</p>
+          <b>영상은 이 태블릿 안에서만 분석돼요.</b> 사진은 <b>📸 사진 찍기</b>로 찍고 <b>보내기</b>를 눌렀을 때만 선생님(과 친구들)에게 가요.<br>처음 한 번은 AI 모델을 내려받느라 조금 걸려요.</p>
         </div>
         <div class="pSound" id="pSound"></div>
+        <div class="pCount" id="pCount"></div>
       </div>
     </div>
     <aside class="poseSide">
+      <div class="poseShot">
+        <button class="btn main" id="pShot">📸 내 자세 사진 찍기</button>
+        <button class="btn" id="pGal">👀 자세 사진 모음<em id="pGalNew"></em></button>
+      </div>
       <div class="poseCtl">
         <button class="btn" id="pBase">📌 바른 자세를 기준으로 저장</button>
         <button class="btn ghost" id="pBaseClear">기준 지우기</button>
@@ -246,6 +259,27 @@
   <div class="luItems" id="luItems"></div>
   <div class="btns center"><button class="btn main" id="luGo">내 단짝 꾸미러 가기</button><button class="btn ghost" id="luClose">계속 연습하기</button></div>
 </div></div>
+<div class="modal" id="shotBox"><div class="box shotBoxIn">
+  <h2>📸 내 자세 사진</h2>
+  <div class="shotGrid">
+    <img id="shotImg" alt="찍은 자세 사진">
+    <div class="shotSide">
+      <div class="shotChecks" id="shotChecks"></div>
+      <h3>친구·선생님이 봐 줬으면 하는 곳</h3>
+      <div class="pickRow" id="shotAsk"></div>
+      <h3>누구에게 보낼까요?</h3>
+      <div class="pickRow" id="shotTo"><button class="chip" data-to="all">친구들과 선생님</button><button class="chip" data-to="teacher">선생님께만</button></div>
+      <p class="hint">친구들에게 보내면 우리 반 단소 단짝 친구들이 별과 칭찬 스티커로 평가해 줘요.</p>
+    </div>
+  </div>
+  <div class="btns"><button class="btn ghost" id="shotRetake">다시 찍기</button><button class="btn ghost" id="shotSave">태블릿에 저장</button><span style="flex:1"></span><button class="btn ghost" id="shotClose">닫기</button><button class="btn main" id="shotSend">보내기</button></div>
+</div></div>
+
+<div class="modal" id="galBox"><div class="box galBoxIn">
+  <div class="galHead"><h2>👀 자세 사진 모음</h2><div class="tModes" id="galTabs"><button data-g="friends" class="on">친구들 사진</button><button data-g="mine">내 사진과 받은 평가</button></div><button class="btn ghost" id="galClose">닫기</button></div>
+  <div class="galBody" id="galBody"></div>
+</div></div>
+
 <div class="modal" id="rules"><div class="box">
   <h2>점수 얻는 법과 레벨</h2>
   <div id="rulesList"></div>
@@ -254,7 +288,7 @@
 <div class="xpPop" id="xpPop"></div>
 <div id="toast"></div>
 
-<script type="module" src="js/main.js?v=2.5"></script>
+<script type="module" src="js/main.js?v=2.6"></script>
 <script type="module">
   import { visitCounter } from '../shared/counter.js?v=2';
   visitCounter('danso', document.getElementById('startScreen'), 'corner');

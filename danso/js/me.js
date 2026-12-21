@@ -3,7 +3,7 @@
    그림(img/avatar/…)이 아직 없으면 기본 캐릭터 그림과 이름 카드로 보여 줘요.
    ========================================================= */
 import { CATS, CAT, SKINS, LAYERS, HAIRBACK, partSrc, thumbSrc } from './avatar-data.js?v=2.5';
-import { profile, progress, onGame, setAvatar, RULES, CAPS, LEVELS, TITLES } from './game.js';
+import { flags, profile, progress, onGame, setAvatar, RULES, CAPS, LEVELS, TITLES } from './game.js';
 import { $, modal, esc } from './ui.js';
 
 const UI_CATS = [{ id:'skin', name:'피부색' }, ...CATS.map(c => ({ id:c.id, name:c.name }))];
@@ -79,7 +79,7 @@ async function renderItems() {
   } else {
     const c = CAT[curCat];
     grid.innerHTML = c.items.map(it => {
-      const locked = lv < it.lv, src = it.id === 'none' ? '' : thumbSrc(curCat, it.id, profile.avatar.skin);
+      const locked = !flags.avatarOpen && lv < it.lv, src = it.id === 'none' ? '' : thumbSrc(curCat, it.id, profile.avatar.skin);
       return `<button class="it ${profile.avatar[curCat] === it.id ? 'on' : ''} ${locked ? 'locked' : ''}" data-id="${it.id}" ${locked ? 'disabled' : ''}>
         <span class="th" data-src="${src}">${it.id === 'none' ? '✕' : ''}</span><b>${esc(it.name)}</b>${locked ? `<small>🔒 Lv.${it.lv}</small>` : ''}</button>`;
     }).join('');

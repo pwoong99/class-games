@@ -12,11 +12,17 @@ import { initPosture, stopCamera, isCameraOn } from './posture.js';
 import { $, toast, modal, esc } from './ui.js';
 import { getSetting, setSetting } from './data.js';
 import { initMe, showMe } from './me.js?v=2.5';
-import { award, stat, useAccount, clearAccount, getAccount } from './game.js';
-import { restore, login, logout, loadProfile, saveProfile, flush } from './cloud.js';
+import { initPhoto } from './photo.js';
+import { award, stat, useAccount, clearAccount, getAccount, flags } from './game.js';
+import { restore, login, logout, loadProfile, saveProfile, flush, loadSettings } from './cloud.js';
 
-const VERSION = 'v2.5';
+const VERSION = 'v2.6';
 const CHANGELOG = [
+  { v:'v2.6', date:'2026-12-21', items:['소리 점검: 낮은 소리·높은 소리 점검표와 미션 7개 (처음 성공하면 +10~25점, 하루 한 번 음역 점검 +5점)',
+    '자세 코치: 내 자세 사진 찍기 → 친구들과 선생님께, 또는 선생님께만 보내기 (+5점)',
+    '자세 사진 모음: 친구 사진에 별 3가지와 칭찬 스티커로 평가하기 (+3점), 내 사진에 온 친구·선생님 평가 보기',
+    '선생님 관리: 자세 사진 평가(별·한마디·점수 주기), 아바타 꾸미기 모두 열기/레벨에 따라 열기 스위치',
+    '아바타: 지금은 모든 꾸미기가 열려 있어요. 패랭이·초립·갓의 끈이 얼굴을 가리지 않게 고쳤어요'] },
   { v:'v2.5', date:'2026-12-21', items:['내 단짝 아바타 그림이 생겼어요: 피부색 3가지, 얼굴형 4, 눈 7, 머리 모양 9, 머리 장식 11, 옷 11, 장신구 5, 단소 장식 4','단소를 부는 모습으로 겹쳐 그려지고, 고르는 칸에도 작은 그림이 보여요 (배경 그림은 곧 올라와요)'] },
   { v:'v2.43', date:'2026-12-21', items:['메뉴 순서를 내 단짝 → 자세 코치 → 소리 점검 → 긴 소리 → 악보 연습 → 녹음으로 바꾸고, 들어가면 내 단짝부터 보여요','메뉴 글자를 단추 가운데로 맞췄어요'] },
   { v:'v2.42', date:'2026-12-21', items:['버전·바뀐 점·방문자 수·관리 톱니바퀴는 첫 화면에만 보여요. 로그인한 뒤 화면은 더 넓게 써요'] },
@@ -163,12 +169,13 @@ document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e =
 /* ---------- 시작 ---------- */
 scoreHooks({ ensureMic, onRecChange:it => { recAward(it); renderRecs(); } });
 breathHooks({ ensureMic });
-initScore(); initTuner(); initBreath(); initPosture(); renderRecs(); initMe(showTab);
+initScore(); initTuner(); initBreath(); initPosture(); initPhoto(); renderRecs(); initMe(showTab);
 
 /* ---------- 첫 화면 · 계정 ---------- */
 async function enter(acc) {
   let data = null;
   try { data = await loadProfile(acc.key); } catch (e) { console.warn(e); }
+  const st = await loadSettings(); flags.avatarOpen = !st || st.avatarOpen !== false;
   useAccount(acc, data, saveProfile);
   $('startScreen').classList.remove('on');
   showTab('me');

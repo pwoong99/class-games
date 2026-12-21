@@ -7,6 +7,8 @@ import { chime } from './sound.js';
 import { fingeringSVG, holesText } from './fingering.js';
 import { $, fitCanvas } from './ui.js';
 import { award, stat } from './game.js';
+import { initMissions, setMissionsVisible } from './missions.js';
+let mode = 'mission';
 
 let target = null, holdMs = 0, lastT = 0, successes = 0, needRelease = false, visible = false;
 const hist = [];               // {t, cents|null}
@@ -102,8 +104,15 @@ function onR(r) {
 }
 
 export function initTuner() {
-  renderTargetBtns(); renderTarget(); renderTips();
+  renderTargetBtns(); renderTarget(); renderTips(); initMissions();
+  $('tModes').querySelectorAll('button').forEach(b => b.onclick = () => {
+    mode = b.dataset.m;
+    $('tModes').querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b));
+    $('tmMission').hidden = mode !== 'mission'; $('tmTarget').hidden = mode !== 'target';
+    if (mode !== 'target') { target = null; renderTargetBtns(); renderTarget(); }
+    setMissionsVisible(visible && mode === 'mission');
+  });
   onPitch(onR);
   setInterval(() => { if (visible) renderTips(); }, 2500);
 }
-export function setTunerVisible(v) { visible = v; if (v) { renderTarget(mic.last); drawGraph(); } }
+export function setTunerVisible(v) { visible = v; setMissionsVisible(v && mode === 'mission'); if (v) { renderTarget(mic.last); drawGraph(); } }

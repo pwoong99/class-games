@@ -81,6 +81,63 @@ export async function logout() {
   await F.deleteDoc(sesRef()).catch(() => {});
 }
 
+/* ---------- 자세 사진 · 친구 평가 ----------
+   danso_photos   : 친구들과 선생님께 보낸 사진 (로그인한 학생 모두 볼 수 있음)
+   danso_photos_t : 선생님께만 보낸 사진 (본인·관리자만)
+   danso_reviews  : 친구 평가 {photo, owner, from, fromName, stars[3], words[], at} — 문서 이름 = 사진id_평가한사람
+   사진마다 선생님 평가 tfb {stars, msg, pts, at} 와 점수 받았는지 claimed */
+export const PHOTO_COLS = { all:'danso_photos', teacher:'danso_photos_t' };
+const KEEP = 6;
+const ms = v => (v && v.toMillis ? v.toMillis() : typeof v === 'number' ? v : 0);
+export async function myPhotos(key) {
+  await connect();
+  const out = [];
+  for (const [to, col] of Object.entries(PHOTO_COLS)) {
+    const q = await F.getDocs(F.query(F.collection(db, col), F.where('key', '==', key)));
+    q.docs.forEach(d => out.push({ id:d.id, col, ...d.data(), to }));
+  }
+  return out.sort((a, b) => ms(b.at) - ms(a.at));
+}
+export async function sendPhoto(acc, { to, img, checks, ask }) {
+  await connect();
+  const col = PHOTO_COLS[to];
+  await F.addDoc(F.collection(db, col), { key:acc.key, name:acc.name, img, checks, ask, to, at:F.serverTimestamp() });
+  /* 한 사람당 최근 사진만 남기기 */
+  const mine = (await myPhotos(acc.key)).filter(p => p.col === col);
+  for (const p of mine.slice(KEEP)) await deletePhoto(acc.key, p).catch(() => {});
+}
+export async function deletePhoto(key, p) {
+  await connect();
+  if (p.col === PHOTO_COLS.all) {
+    const r = await F.getDocs(F.query(F.collection(db, 'danso_reviews'), F.where('owner', '==', key)));
+    for (const d of r.docs) if (d.data().photo === p.id) await F.deleteDoc(d.ref).catch(() => {});
+  }
+  await F.deleteDoc(F.doc(db, p.col, p.id));
+}
+export async function listGallery() {
+  await connect();
+  const q = await F.getDocs(F.query(F.collection(db, PHOTO_COLS.all), F.orderBy('at', 'desc'), F.limit(40)));
+  return q.docs.map(d => ({ id:d.id, col:PHOTO_COLS.all, ...d.data() }));
+}
+export async function reviewsBy(field, key) {
+  await connect();
+  const q = await F.getDocs(F.query(F.collection(db, 'danso_reviews'), F.where(field, '==', key)));
+  return q.docs.map(d => ({ id:d.id, ...d.data() }));
+}
+export async function sendReview(acc, photo, stars, words) {
+  await connect();
+  await F.setDoc(F.doc(db, 'danso_reviews', photo.id + '_' + acc.key),
+    { photo:photo.id, owner:photo.key, from:acc.key, fromName:acc.name, stars, words, at:F.serverTimestamp() });
+}
+export async function claimTeacher(p) { await connect(); await F.updateDoc(F.doc(db, p.col, p.id), { claimed:true }); }
+export { ms as tsMillis };
+
+/* 선생님 설정 (danso_settings/app) — 못 읽으면 null */
+export async function loadSettings() {
+  try { await connect(); const s = await F.getDoc(F.doc(db, 'danso_settings', 'app')); return s.exists() ? s.data() : {}; }
+  catch (e) { return null; }
+}
+
 /* 점수·꾸미기 */
 export async function loadProfile(key) {
   const s = await F.getDoc(F.doc(db, 'danso_profiles', key));

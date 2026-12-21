@@ -140,3 +140,90 @@ nav{padding:.6vh 1.4vw .2vh}
 .startBox input{padding:.55em .9em}
 .startFoot{margin-top:1.2vh}
 nav button{justify-content:center;text-align:center}
+/* ---- 소리 점검: 미션 ---- */
+.tModes{display:flex;gap:.4em;margin-bottom:.5em}
+.tModes button{flex:1;font-family:var(--fun);font-size:1em;padding:.45em .3em;border-radius:999px;border:none;background:#fff3d6;color:#9a6400;box-shadow:0 3px 0 #f1d79a}
+.tModes button.on{background:var(--accent);color:#fff;box-shadow:0 3px 0 #1d7a56}
+.tmPane{display:flex;flex-direction:column;min-height:0;flex:1;gap:.45em}
+.tmPane[hidden]{display:none}
+.mHead{display:flex;justify-content:space-between;align-items:center;font-size:.9em}
+.mCount{font-family:var(--fun);color:var(--accent);white-space:nowrap}
+.mRange{display:flex;flex-direction:column;gap:.3em}
+.rRow{display:grid;grid-template-columns:5.6em repeat(7,minmax(0,1fr));gap:.25em;align-items:center}
+.rLab{font-family:var(--fun);font-size:.85em;display:flex;flex-direction:column;line-height:1.1}
+.rLab small{font-family:inherit;color:var(--sub);font-size:.85em}
+.rCell{text-align:center;border-radius:.6em;background:#f3efe6;color:#b8ad98;padding:.35em 0;font-weight:800;font-size:.95em}
+.rCell i{font-style:normal;font-size:.7em;margin-right:.05em}
+.rCell.ok{background:#d9f5e6;color:#1d7a56;box-shadow:inset 0 0 0 2px #7fd4ab}
+.mLive{text-align:center;font-size:.95em;background:#fffaf0;border-radius:.8em;padding:.35em .5em;min-height:1.8em}
+.mList{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:.3em}
+.mItem{display:flex;align-items:center;gap:.5em;background:#fff;border:2px solid #f1e6cf;border-radius:.9em;padding:.35em .55em}
+.mItem.ok{background:#f0fbf5;border-color:#b6e8cf}
+.mIc{font-size:1.25em}
+.mTx{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}
+.mTx b{font-size:.92em}
+.mTx span{font-size:.76em;color:var(--sub)}
+.mBar{display:block;height:.38em;background:#f3efe6;border-radius:9px;margin-top:.25em;overflow:hidden}
+.mBar u{display:block;height:100%;background:#f6b73c;border-radius:9px;transition:width .2s}
+.mPts{font-family:var(--fun);color:#e07a2e;white-space:nowrap;display:flex;flex-direction:column;align-items:flex-end;font-size:.95em}
+.mPts small{font-family:inherit;color:var(--sub);font-size:.72em}
+.mItem.ok .mPts{color:var(--accent)}
+/* ---- 자세 사진 ---- */
+.poseShot{display:flex;flex-direction:column;gap:.4em}
+.poseShot .btn{width:100%;position:relative}
+.poseShot em{position:absolute;top:-.4em;right:-.3em;background:#ff7a59;color:#fff;font-style:normal;font-size:.75em;border-radius:999px;padding:.1em .5em}
+.poseShot em:empty{display:none}
+.pCount{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:var(--fun);font-size:9em;color:#fff;text-shadow:0 4px 18px rgba(0,0,0,.45);pointer-events:none;opacity:0}
+.pCount.on{opacity:1}
+.pCount.flash{opacity:1;background:#fff;animation:flash .4s forwards}
+@keyframes flash{to{opacity:0}}
+.pickRow{display:flex;flex-wrap:wrap;gap:.4em}
+.pickRow .chip{flex:0 0 auto;font-size:.9em;padding:.4em .8em}
+.shotBoxIn,.galBoxIn{width:min(96vw,1000px)!important}
+.shotGrid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1em;min-height:0}
+.shotGrid img{width:100%;border-radius:1em;background:#222}
+.shotSide{display:flex;flex-direction:column;gap:.5em}
+.shotSide h3{font-size:1em}
+.shotChecks{display:flex;flex-wrap:wrap;gap:.3em}
+.shotChecks h3{width:100%}
+.ckc{font-size:.8em;background:#fff;border-radius:999px;padding:.2em .6em}
+.ckc.warn{background:#fff1e0}
+.galHead{display:flex;align-items:center;gap:.8em;flex-wrap:wrap}
+.galHead .tModes{flex:1;margin:0;min-width:16em}
+.galBody{min-height:40vh}
+.galMsg{text-align:center;padding:3em 0}
+.galGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(13em,1fr));gap:.8em;margin-top:.6em}
+.gCard{background:#fff;border-radius:1em;padding:.5em;display:flex;flex-direction:column;gap:.35em;box-shadow:0 3px 0 #f3e4c6}
+.gCard img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:.7em;background:#222}
+.gCard.done{opacity:.7}
+.gInfo{display:flex;justify-content:space-between;align-items:baseline}
+.gInfo span{font-size:.78em;color:var(--sub)}
+.gAsk{font-size:.82em;color:#9a6400;background:#fff6e0;border-radius:.6em;padding:.2em .5em}
+.revWrap{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:1em}
+.revImg{width:100%;border-radius:1em;background:#222}
+.revSide{display:flex;flex-direction:column;gap:.55em}
+.revRow{display:flex;justify-content:space-between;align-items:center;background:#fff;border-radius:.8em;padding:.3em .6em}
+.starBtns button{border:none;background:none;font-size:1.7em;color:#e0c98f;padding:0 .08em;line-height:1}
+.starBtns button.on{color:#f6b73c}
+.mineList{display:flex;flex-direction:column;gap:.8em}
+.mineCard{display:grid;grid-template-columns:minmax(0,15em) minmax(0,1fr);gap:.8em;background:#fff;border-radius:1em;padding:.6em;box-shadow:0 3px 0 #f3e4c6}
+.mineCard img{width:100%;border-radius:.7em;background:#222}
+.mineInfo{display:flex;flex-direction:column;gap:.45em;min-width:0}
+.mineTop{display:flex;align-items:center;gap:.5em}
+.mineTop .tag{font-size:.78em;background:#e3f1ec;color:var(--accent);border-radius:999px;padding:.15em .6em}
+.mineTop .chip{margin-left:auto;font-size:.78em;padding:.25em .7em}
+.tfb{background:#fff6e0;border-radius:.8em;padding:.4em .6em}
+.tfb b{color:#9a6400}
+.tfb p{margin-top:.2em}
+.tfb.wait{color:var(--sub);font-size:.88em;background:#f6f1e7}
+.ptsTag{background:#ff9a5a;color:#fff;border-radius:999px;padding:.05em .5em;font-size:.85em}
+.peer{display:flex;flex-direction:column;gap:.2em;font-size:.9em}
+.pc em{font-style:normal;color:#f6b73c}
+.pw{display:flex;flex-wrap:wrap;gap:.3em;margin-top:.2em}
+.pw .chip{font-size:.8em;padding:.2em .6em}
+@media (orientation:portrait){
+  .shotGrid,.revWrap{grid-template-columns:1fr}
+  .mineCard{grid-template-columns:minmax(0,11em) minmax(0,1fr)}
+}
+.revImg,.shotGrid img{max-height:52vh;object-fit:contain}
+@media (orientation:portrait){.revImg,.shotGrid img{max-height:34vh}}

@@ -8,7 +8,9 @@ import { getSetting, setSetting, NOTES } from './data.js';
 import { onPitch, mic } from './pitch.js';
 import { $, toast } from './ui.js';
 import { award } from './game.js';
-let goodMs = 0, lastGoodT = 0;
+let goodMs = 0, lastGoodT = 0, lastShown = [];
+/* 사진 찍을 때 함께 남길 지금 점검 결과 */
+export function currentChecks() { return running ? lastShown.map(c => ({ t:c.title, s:c.state, m:c.msg })) : []; }
 
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0';
 const MODELS = {
@@ -51,7 +53,7 @@ export async function startCamera() {
   const v = $('pVideo'); v.srcObject = stream; await v.play();
   $('pOff').classList.add('hide');
   try { await loadModels(); }
-  catch (e) { console.error(e); setMsg('😢 AI 모델을 불러오지 못했어요. 인터넷 연결을 확인하고 다시 켜 주세요', 'warn'); stopCamera(); return; }
+  catch (e) { console.error(e); setMsg('😢 AI 자세 점검을 불러오지 못했어요. 사진은 찍을 수 있어요 (인터넷을 확인하고 카메라를 다시 켜 보세요)', 'warn'); return; }
   running = true; setMsg('얼굴과 두 손이 보이게 앉아요', '');
   loop();
 }
@@ -194,6 +196,7 @@ function report(list) {
     else if (s.pending === s.cur.state) s.cur = c;
     shown.push(s.cur);
   });
+  lastShown = shown;
   const warns = shown.filter(c => c.state === 'warn').sort((a, b) => a.prio - b.prio);
   /* 바른 자세로 소리를 내는 동안 10초마다 +3점 */
   const blowing = mic.on && mic.last && mic.last.key && now - mic.last.t < 500;
