@@ -15,8 +15,9 @@ import { initMe, showMe } from './me.js';
 import { award, stat, useAccount, clearAccount, getAccount } from './game.js';
 import { restore, login, logout, loadProfile, saveProfile, flush } from './cloud.js';
 
-const VERSION = 'v2.4';
+const VERSION = 'v2.41';
 const CHANGELOG = [
+  { v:'v2.41', date:'2026-12-21', items:['아래 “만든이” 왼쪽에 톱니바퀴를 넣었어요. 누르면 선생님 관리 페이지로 가요'] },
   { v:'v2.4', date:'2026-12-21', items:[
     '선생님 관리 페이지(admin.html): 학생 목록·레벨·점수·오늘 점수·연습 기록 보기, 학생 추가·여러 명 추가, 비밀번호 보기·바꾸기, 점수 초기화, 학생 삭제, 점수표 CSV 내려받기, 비밀번호 쪽지 인쇄',
     '설정 창에 선생님 관리 페이지 링크를 넣었어요',

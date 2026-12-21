@@ -127,3 +127,5 @@ select,#songSel,.bar select,.sideRow select{border-radius:999px!important;border
 .startBox input{border-radius:1em;border:3px solid #f1e1c2;background:#fffdf7;font-family:var(--fun);font-weight:400}
 .startBox input:focus{border-color:var(--accent);background:#fff}
 nav{padding:.6vh 1.4vw .2vh}
+.adminGear{text-decoration:none;font-size:1.25em;line-height:1;opacity:.75;transition:transform .3s}
+.adminGear:hover,.adminGear:active{opacity:1;transform:rotate(60deg)}
