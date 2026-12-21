@@ -5,7 +5,7 @@
    ========================================================= */
 
 /* 겹치는 순서 (아래 → 위) */
-export const LAYERS = ['bg', 'clothes', 'acc', 'face', 'eyes', 'hair', 'hat', 'hands', 'tassel'];
+export const LAYERS = ['bg', 'hairback', 'clothes', 'acc', 'face', 'eyes', 'hair', 'hat', 'hands', 'tassel'];
 
 export const SKINS = [
   { id:'s1', name:'밝은 살구색', desc:'밝은 살구색 피부', color:'#f7d9c4' },
@@ -98,7 +98,15 @@ export const DEFAULT_AVATAR = { skin:'s1', face:'round', eyes:'smile', hair:'sho
 
 /* 그림 파일 경로 (얼굴과 손은 피부색마다 따로) */
 export function partSrc(cat, id, skin) {
-  if (cat === 'face') return `img/avatar/face/${id}_${skin}.png`;
-  if (cat === 'hands') return `img/avatar/hands/${skin}.png`;
-  return `img/avatar/${cat}/${id}.png`;
+  if (cat === 'face') return `img/avatar/face/${id}_${skin}.webp`;
+  if (cat === 'hands') return `img/avatar/hands/${skin}.webp`;
+  if (cat === 'bg') return `img/avatar/bg/${id}.png`;
+  return `img/avatar/${cat}/${id}.webp`;
+}
+/* 뒤로 늘어지는 머리(얼굴·옷 뒤에 그림)가 따로 있는 머리 모양 */
+export const HAIRBACK = ['doryeong', 'jjok'];
+/* 고르는 칸에 보이는 작은 그림 */
+export function thumbSrc(cat, id, skin) {
+  if (cat === 'bg') return partSrc('bg', id);
+  return `img/avatar/thumb/${cat}_${id}${cat === 'face' ? '_' + skin : ''}.webp`;
 }

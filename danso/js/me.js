@@ -2,7 +2,7 @@
    단소 단짝 — 내 단짝 (아바타 꾸미기 · 레벨 · 점수 알림)
    그림(img/avatar/…)이 아직 없으면 기본 캐릭터 그림과 이름 카드로 보여 줘요.
    ========================================================= */
-import { CATS, CAT, SKINS, LAYERS, partSrc } from './avatar-data.js';
+import { CATS, CAT, SKINS, LAYERS, HAIRBACK, partSrc, thumbSrc } from './avatar-data.js?v=2.5';
 import { profile, progress, onGame, setAvatar, RULES, CAPS, LEVELS, TITLES } from './game.js';
 import { $, modal, esc } from './ui.js';
 
@@ -35,7 +35,8 @@ function fallbackSVG(av) {
 export async function renderAvatar(box, av = profile.avatar, { note = true } = {}) {
   const layers = LAYERS.map(cat => {
     if (cat === 'hands') return { cat, src:partSrc('hands', null, av.skin) };
-    const id = av[cat]; if (!id || id === 'none') return null;
+    const id = cat === 'hairback' ? (HAIRBACK.includes(av.hair) ? av.hair : null) : av[cat];
+    if (!id || id === 'none') return null;
     return { cat, src:partSrc(cat, id, av.skin) };
   }).filter(Boolean);
   const ok = await Promise.all(layers.map(l => probe(l.src)));
@@ -78,7 +79,7 @@ async function renderItems() {
   } else {
     const c = CAT[curCat];
     grid.innerHTML = c.items.map(it => {
-      const locked = lv < it.lv, src = it.id === 'none' ? '' : partSrc(curCat, it.id, profile.avatar.skin);
+      const locked = lv < it.lv, src = it.id === 'none' ? '' : thumbSrc(curCat, it.id, profile.avatar.skin);
       return `<button class="it ${profile.avatar[curCat] === it.id ? 'on' : ''} ${locked ? 'locked' : ''}" data-id="${it.id}" ${locked ? 'disabled' : ''}>
         <span class="th" data-src="${src}">${it.id === 'none' ? '✕' : ''}</span><b>${esc(it.name)}</b>${locked ? `<small>🔒 Lv.${it.lv}</small>` : ''}</button>`;
     }).join('');
