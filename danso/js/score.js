@@ -6,6 +6,7 @@ import { playDanso, noteFreq, startTransport, stopTransport, audio } from './sou
 import { mic, onPitch, startMic, muteFor, startRecording, stopRecording, isRecording } from './pitch.js';
 import { fingeringSVG } from './fingering.js';
 import { $, toast, modal, esc, showResult } from './ui.js';
+import { award, stat } from './game.js';
 
 let mine = loadMine();
 let song = null;              // { ...정보, cells, events }
@@ -190,6 +191,7 @@ async function beat() {
     onEnd:() => {
       const s = st; stopAll();
       const pct = s.total ? Math.round(s.hits / s.total * 100) : 0;
+      if (s.total) { award('score', Math.round(pct / 10) + 5 + (pct >= 90 ? 10 : 0), '반주 맞춰 불기'); stat('beat', 1); }
       showResult({ title:pct >= 90 ? '완벽해요! 🎉' : pct >= 60 ? '잘했어요! 👏' : '끝까지 해냈어요! 💪', stars:pct >= 90 ? 3 : pct >= 60 ? 2 : 1,
         text:`${esc(song.title)}<br>맞게 분 음 ${s.hits} / ${s.total} (${pct}%)<br><span class="hint">빨간 칸은 다시 연습해 봐요. ✂️ 구간 + 🔁 반복이 도움이 돼요</span>`, onAgain:beat });
     },
@@ -232,6 +234,7 @@ function followPitch(r) {
     if (fol.i >= fol.list.length) {
       if (loop) { clearMarks(); fol.i = 0; followShow(); toast('🔁 처음부터 다시'); return; }
       const sec = Math.round((performance.now() - fol.t0) / 1000), m = fol.mistakes;
+      award('score', 10 + (m === 0 ? 3 : m <= 2 ? 2 : 1) * 5, '기다려 주는 연습'); stat('follow', 1);
       stopAll();
       showResult({ title:m === 0 ? '완벽해요! 🎉' : m <= 2 ? '잘했어요! 👏' : '끝까지 해냈어요! 💪', stars:m === 0 ? 3 : m <= 2 ? 2 : 1,
         text:`${esc(song.title)}<br>틀린 횟수 ${m}번 · 걸린 시간 ${sec}초`, onAgain:follow });

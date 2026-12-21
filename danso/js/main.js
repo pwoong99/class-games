@@ -11,9 +11,16 @@ import { initBreath, breathHooks, stopBreath, redrawBreath } from './breath.js';
 import { initPosture, stopCamera, isCameraOn } from './posture.js';
 import { $, toast, modal, esc } from './ui.js';
 import { getSetting, setSetting } from './data.js';
+import { initMe, showMe } from './me.js';
+import { award, stat, resetProfile } from './game.js';
 
-const VERSION = 'v2.11';
+const VERSION = 'v2.2';
 const CHANGELOG = [
+  { v:'v2.2', date:'2026-12-21', items:[
+    '내 단짝: 나만의 아바타를 꾸며요 (피부색·얼굴형·눈·전통 머리 모양·머리 장식·한복·장신구·단소 장식·배경)',
+    '점수와 레벨: 연습할 때마다 점수를 얻고, 레벨이 오르면 칭호와 새 꾸미기가 열려요 (Lv.1 새싹 소리꾼 ~ Lv.12 단소 명인)',
+    '위쪽에 레벨 표시, 점수를 얻으면 알림이 떠요',
+    '설정에 “점수·레벨·꾸미기 처음부터”를 넣었어요' ]},
   { v:'v2.11', date:'2026-12-18', items:['모든 화면(소리 점검·긴 소리·자세 코치·녹음)이 스크롤 없이 한 화면에 들어가도록 배치를 바꿨어요'] },
   { v:'v2.1', date:'2026-12-18', items:[
     '이름이 “단소 단짝”으로 바뀌었어요',
@@ -67,14 +74,16 @@ function showTab(t) {
   setTunerVisible(t === 'tuner');
   if (t === 'score') showScore();
   if (t === 'rec') renderRecs();
+  if (t === 'me') showMe();
   if (t === 'breath') setTimeout(redrawBreath, 50);
 }
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => showTab(b.dataset.tab));
 
 /* ---------- 녹음 목록 ---------- */
 let recTimer = null, recStart = 0;
+function recAward(it) { if (it && it.secs >= 5) { award('rec', 3, '녹음'); stat('rec', 1); } }
 async function stopRec(label) {
-  const it = await stopRecording(label || '녹음');
+  const it = await stopRecording(label || '녹음'); recAward(it);
   clearInterval(recTimer); $('recTime').textContent = '';
   $('recBig').textContent = '● 녹음 시작';
   $('recBtn').classList.remove('on'); $('recBtn').textContent = '● 녹음';
@@ -139,8 +148,9 @@ $('verClose').onclick = () => modal('verBox', false);
 document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m && m.id !== 'editor') m.classList.remove('on'); }));
 
 /* ---------- 시작 ---------- */
-scoreHooks({ ensureMic, onRecChange:() => { renderRecs(); } });
+scoreHooks({ ensureMic, onRecChange:it => { recAward(it); renderRecs(); } });
 breathHooks({ ensureMic });
-initScore(); initTuner(); initBreath(); initPosture(); renderRecs();
+initScore(); initTuner(); initBreath(); initPosture(); renderRecs(); initMe(showTab);
+$('resetMe').onclick = () => { if (confirm('이 태블릿의 점수·레벨·꾸미기를 모두 지울까요?')) { resetProfile(); toast('처음부터 시작해요'); } };
 document.addEventListener('pointerdown', () => audio(), { once:true });
 window.__danso = { mic };

@@ -6,6 +6,7 @@ import { onPitch, mic, muteFor } from './pitch.js';
 import { chime } from './sound.js';
 import { fingeringSVG, holesText } from './fingering.js';
 import { $, fitCanvas } from './ui.js';
+import { award, stat } from './game.js';
 
 let target = null, holdMs = 0, lastT = 0, successes = 0, needRelease = false, visible = false;
 const hist = [];               // {t, cents|null}
@@ -92,7 +93,7 @@ function onR(r) {
   if (target) {
     if (r.key === target && !r.high && r.stable && !needRelease) {
       holdMs += dt;
-      if (holdMs >= 1500) { successes++; holdMs = 0; needRelease = true; muteFor(500); chime('ok'); }
+      if (holdMs >= 1500) { successes++; holdMs = 0; needRelease = true; muteFor(500); chime('ok'); award('tuner', 2, '목표 음 성공'); stat('notes', 1); }
     } else if (!r.key) { holdMs = 0; needRelease = false; }
     else if (r.key !== target) holdMs = 0;
     if (visible) renderTarget(r);

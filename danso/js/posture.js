@@ -7,6 +7,8 @@
 import { getSetting, setSetting, NOTES } from './data.js';
 import { onPitch, mic } from './pitch.js';
 import { $, toast } from './ui.js';
+import { award } from './game.js';
+let goodMs = 0, lastGoodT = 0;
 
 const MP = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.4.0';
 const MODELS = {
@@ -193,6 +195,13 @@ function report(list) {
     shown.push(s.cur);
   });
   const warns = shown.filter(c => c.state === 'warn').sort((a, b) => a.prio - b.prio);
+  /* 바른 자세로 소리를 내는 동안 10초마다 +3점 */
+  const blowing = mic.on && mic.last && mic.last.key && now - mic.last.t < 500;
+  if (!warns.length && shown.some(c => c.id === 'center' && c.state === 'ok') && blowing) {
+    if (lastGoodT) goodMs += Math.min(200, now - lastGoodT);
+    if (goodMs >= 10000) { goodMs = 0; award('pose', 3, '바른 자세로 불기'); }
+  }
+  lastGoodT = now;
   if (warns.length) setMsg('⚠️ ' + warns[0].msg, 'warn');
   else if (shown.some(c => c.id === 'center' && c.state === 'ok')) setMsg('👍 자세가 아주 좋아요! 그대로 불어 봐요', 'good');
   else setMsg('😊 얼굴 자세는 좋아요. 단소 잡은 두 손도 보이게 해 봐요', 'good');

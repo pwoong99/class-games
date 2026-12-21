@@ -7,6 +7,7 @@ import { onPitch, muteFor, mic } from './pitch.js';
 import { chime } from './sound.js';
 import { fingeringSVG } from './fingering.js';
 import { $, toast, fitCanvas } from './ui.js';
+import { award, stat } from './game.js';
 
 let target = 'any', phase = 'idle', timers = [], t0 = 0, lastSound = 0, waitStart = 0, samples = [], noteKey = null, offKey = 0;
 const GOALS = [5, 10, 15, 20];
@@ -64,6 +65,7 @@ function finish(why) {
   const k = target;
   const isBest = !best[k] || dur > best[k];
   if (isBest && dur >= 1) { best[k] = dur; setSetting('breathBest', best); }
+  if (dur >= 1) { award('breath', Math.min(20, Math.floor(dur)) + (isBest ? 10 : 0), isBest ? '긴 소리 새 기록' : '긴 소리'); stat('breathBest', Math.round(dur * 10) / 10, 'max'); }
   const badges = GOALS.map(g => `<span class="badge ${dur >= g ? 'got' : ''}">${g}초</span>`).join('');
   const word = steady >= 80 ? '아주 고르게 불었어요' : steady >= 55 ? '꽤 고르게 불었어요' : '소리가 많이 흔들렸어요 — 같은 세기로 가늘게 불어 봐요';
   $('bResult').innerHTML = `<h3>${isBest && dur >= 1 ? '🏆 새 기록! ' : ''}${dur.toFixed(1)}초 동안 불었어요${noteKey ? ` (${noteKey})` : ''}</h3>
