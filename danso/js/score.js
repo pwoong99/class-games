@@ -57,7 +57,7 @@ export function render() {
   const W = wrap.clientWidth, H = wrap.clientHeight;
   if (dir === 'v') {
     const cellH = (H - 30) / per;
-    const colW = Math.max(62, Math.min(120, cellH * 1.55, (W - 30) / Math.min(gaks, 4)));
+    const colW = Math.max(62, Math.min(150, cellH * 1.9, (W - 30) / Math.min(gaks, 4)));
     const fs = Math.max(14, Math.min(cellH * (labelMode === 'both' ? 0.42 : 0.6), colW * 0.42));
     sheet.style.setProperty('--colW', colW + 'px'); sheet.style.setProperty('--noteFs', fs + 'px');
   } else {

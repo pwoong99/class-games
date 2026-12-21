@@ -15,8 +15,12 @@ import { initMe, showMe } from './me.js';
 import { award, stat, useAccount, clearAccount, getAccount } from './game.js';
 import { restore, login, logout, loadProfile, saveProfile, flush } from './cloud.js';
 
-const VERSION = 'v2.3';
+const VERSION = 'v2.4';
 const CHANGELOG = [
+  { v:'v2.4', date:'2026-12-21', items:[
+    '선생님 관리 페이지(admin.html): 학생 목록·레벨·점수·오늘 점수·연습 기록 보기, 학생 추가·여러 명 추가, 비밀번호 보기·바꾸기, 점수 초기화, 학생 삭제, 점수표 CSV 내려받기, 비밀번호 쪽지 인쇄',
+    '설정 창에 선생님 관리 페이지 링크를 넣었어요',
+    '화면을 더 귀엽게: 동글동글한 글씨(주아·고운돋움), 파스텔 색, 통통한 단추, 대나무 친구 단짝이' ]},
   { v:'v2.3', date:'2026-12-21', items:[
     '첫 화면: 이름과 비밀번호(숫자 4자리)를 쓰고 들어와요. 처음 쓰는 이름이면 새 계정이 만들어져요',
     '점수·레벨·꾸미기가 학생 계정에 저장돼서, 다른 태블릿에서 들어와도 그대로예요',

@@ -1,0 +1,46 @@
+/* 단소 단짝 — 선생님 관리 페이지 */
+.adminBody{overflow:auto;display:block;min-height:100%}
+.adHead{display:flex;align-items:center;justify-content:space-between;padding:.8em 2vw;background:#fff;box-shadow:0 1px 0 var(--line);position:sticky;top:0;z-index:5}
+.adTag{font-size:.6em;background:#2f6f5e;color:#fff;border-radius:999px;padding:.2em .7em;margin-left:.4em;vertical-align:middle}
+.adHead .row{gap:.5em}
+.adHead a.btn{text-decoration:none;color:inherit}
+.adMain{padding:1.2em 2vw 3em;max-width:1400px;margin:0 auto}
+.adLogin{display:flex;justify-content:center;padding-top:8vh}
+.adSummary{display:flex;gap:.8em;flex-wrap:wrap;margin-bottom:1em}
+.adSummary div{background:#fff;border-radius:.9em;padding:.7em 1.1em;box-shadow:0 .3vh 1vh rgba(0,0,0,.05);min-width:9em}
+.adSummary b{display:block;font-size:1.6em;color:#2f6f5e}
+.adSummary span{font-size:.85em;color:var(--sub);font-weight:700}
+.adBar{display:flex;gap:.5em;flex-wrap:wrap;align-items:center;margin-bottom:.8em}
+.adBar input,.adBar select{border:2px solid var(--line);border-radius:.6em;padding:.5em .8em;background:#fff;font-weight:700}
+.adTableWrap{background:#fff;border-radius:1em;box-shadow:0 .3vh 1vh rgba(0,0,0,.05);overflow:auto}
+.adTable{width:100%;border-collapse:collapse;font-size:.95em}
+.adTable th{background:#f6f1e7;text-align:left;padding:.65em .8em;font-size:.85em;color:var(--sub);white-space:nowrap;position:sticky;top:0}
+.adTable td{padding:.6em .8em;border-top:1px solid #efe7d6;vertical-align:middle}
+.adTable tr:hover td{background:#fffcf4}
+.adTable .nm{font-weight:900;font-size:1.05em}
+.adTable .lv{font-weight:900;color:#c07a00;white-space:nowrap}
+.adTable .lv small{display:block;color:var(--sub);font-weight:700}
+.adTable .num{font-weight:900;font-variant-numeric:tabular-nums}
+.adTable .st{font-size:.82em;color:var(--sub);line-height:1.5}
+.adTable .pin{font-family:ui-monospace,Menlo,monospace;font-weight:900;letter-spacing:.15em}
+.adTable .acts{display:flex;gap:.3em;flex-wrap:wrap}
+.adTable .acts button{font-size:.8em;padding:.35em .7em}
+.adTable .noProf{color:#b9ad95;font-size:.85em}
+#amBody label{display:flex;flex-direction:column;gap:.3em;font-weight:800;margin-bottom:.7em}
+#amBody input,#amBody textarea{border:2px solid var(--line);border-radius:.6em;padding:.6em .8em;font-weight:700;background:#fff}
+#amBody textarea{height:14em;line-height:1.6;resize:vertical}
+#printArea{display:none}
+@media print{
+  body>*:not(#printArea){display:none!important}
+  #printArea{display:grid!important;grid-template-columns:repeat(3,1fr);gap:0}
+  .slip{border:1px dashed #999;padding:14px;text-align:center;font-family:sans-serif;break-inside:avoid}
+  .slip b{display:block;font-size:20px;margin:4px 0}
+  .slip .p{font-size:26px;letter-spacing:6px;font-weight:900}
+  .slip small{font-size:11px;color:#666}
+}
+.adminBody .adHead{border-radius:0 0 1.2em 1.2em}
+.adTag{background:var(--accent2);font-family:var(--fun)}
+.adSummary div{border-radius:1.2em;box-shadow:0 4px 0 #f3e4c6}
+.adSummary b{color:#2fb38a}
+.adTableWrap{border-radius:1.4em;box-shadow:0 4px 0 #f3e4c6}
+.adTable th{background:#fff3d6}

@@ -13,6 +13,7 @@ const CONFIG = {
   messagingSenderId:'789221829863',
   appId:'1:789221829863:web:50319ca7929c655b708642',
 };
+export const FB_BASE = BASE, FB_CONFIG = CONFIG;
 let F = null, A = null, auth = null, db = null, ready = null;
 
 export function nameKey(name) {

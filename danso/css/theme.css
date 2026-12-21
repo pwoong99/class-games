@@ -1,0 +1,129 @@
+/* =========================================================
+   단소 단짝 — 귀여운 초등 테마 (style.css 위에 덮어씀)
+   글꼴: 주아(제목·단추) · 고운돋움(본문)
+   ========================================================= */
+@import url('https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap');
+:root{
+  --bg:#fff8ec; --ink:#3d3328; --sub:#8a7b68; --line:#f1e1c2; --card:#fff;
+  --accent:#2fb38a; --accent2:#ff8a65; --cur:#4aa8ff; --good:#2fb38a; --bad:#ff6b6b; --warn:#ffb648;
+  --closed:#ff7a6b; --mint:#dff7ee; --sun:#ffe08a; --sky:#e3f2ff; --pink:#ffe1e1;
+  --fun:"Jua","Gowun Dodum","Apple SD Gothic Neo",sans-serif;
+}
+body{font-family:"Gowun Dodum","Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif;
+  background-color:var(--bg);
+  background-image:radial-gradient(#f6e6c6 1.4px,transparent 1.6px),radial-gradient(#d9f2e7 1.4px,transparent 1.6px);
+  background-size:28px 28px,28px 28px;background-position:0 0,14px 14px}
+h1,h2,h3,.brand,nav button,.btn,.chip,.seg button,.say,.bigNote,.tStatus,.poseMsg,.bTime,.bMsg,.meLv,.meTitle,
+.lvChip,.micBtn,.noteBtns button,.avCats button,.it b,.startBox label,.startBox h1,.luStar,.luLv,.luTitle,.stars,.resText,
+.sub .k,.sub .hj,.fing .fl b,.xpPop,.recItem b,.ck b,.adSummary b,.adTable .nm,.adTable .lv,#toast{font-family:var(--fun);font-weight:400!important;letter-spacing:0}
+
+/* ---------- 머리·탭 ---------- */
+header{background:linear-gradient(180deg,#fff,#fffaf0);box-shadow:0 3px 0 #f6e3bd;border-radius:0 0 1.2em 1.2em;margin:0 .6vw}
+.brand{font-size:1.45em;color:#2c8f6e;gap:.35em}
+.brand .mascot{width:1.6em;height:1.6em;display:inline-block;vertical-align:middle;animation:sway 3s ease-in-out infinite;transform-origin:50% 90%}
+@keyframes sway{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+nav{background:transparent;border:none;padding:.5vh 1vw 0;gap:.4em}
+nav button{border:none;border-radius:999px;background:#fff;color:var(--sub);font-size:1.02em;padding:.5em 0;box-shadow:0 3px 0 #f1e1c2;transition:transform .1s}
+nav button.on{background:var(--accent);color:#fff;box-shadow:0 3px 0 #1f8a69}
+nav button:active{transform:translateY(2px)}
+nav button em{background:var(--accent2)}
+.micBtn{border:none;background:#fff;color:#2c8f6e;box-shadow:0 3px 0 #cfeedd,inset 0 0 0 2px #9fdcc4}
+.micBtn.on{background:var(--accent);box-shadow:0 3px 0 #1f8a69}
+.lvChip{background:linear-gradient(180deg,#fff6d6,#ffe9a8);border:none;box-shadow:0 3px 0 #f0c85a;color:#9a6400}
+.lvChip u{background:linear-gradient(90deg,#ffb648,#ff8a65)}
+.icon{font-size:1.5em}
+
+/* ---------- 버튼 ---------- */
+.btn{border-radius:999px;background:#fff3d6;color:#7a5a1a;box-shadow:0 4px 0 #f1d79a;transition:transform .08s,box-shadow .08s;padding:.65em 1.2em}
+.btn:active{transform:translateY(3px);box-shadow:0 1px 0 #f1d79a}
+.btn.main,.btn.big{background:var(--accent);color:#fff;box-shadow:0 4px 0 #1f8a69}
+.btn.main:active,.btn.big:active{box-shadow:0 1px 0 #1f8a69}
+.btn.big{font-size:1.35em}
+.btn.ghost{background:#fff;border:none;box-shadow:0 3px 0 #f1e1c2,inset 0 0 0 2px #f1e1c2;color:var(--sub)}
+.btn.danger{color:var(--bad)}
+.btn.play{background:#fff;border:none;color:#2c8f6e;box-shadow:0 4px 0 #bfe9d8,inset 0 0 0 2px #9fdcc4}
+.btn.play.on{background:var(--accent);color:#fff;box-shadow:0 4px 0 #1f8a69}
+.btn.stop{background:#fff;border:none;color:#8a7b68;box-shadow:0 4px 0 #eadfcc,inset 0 0 0 2px #eadfcc}
+.btn.rec,.chip.rec.on{background:var(--bad);color:#fff;box-shadow:0 4px 0 #d94b4b}
+.chip{border:none;background:#fff;box-shadow:0 3px 0 #f1e1c2,inset 0 0 0 2px #f1e1c2;color:var(--sub)}
+.chip.on{background:var(--mint);color:#1f8a69;box-shadow:0 3px 0 #bfe9d8,inset 0 0 0 2px #8fd6bb}
+.chip.rec{color:var(--bad);box-shadow:0 3px 0 #ffd2d2,inset 0 0 0 2px #ffc2c2}
+.seg{background:#fff3d6;border-radius:999px;padding:4px}
+.seg button{border-radius:999px}
+.seg button.on{background:#fff;color:#2c8f6e;box-shadow:0 2px 0 #f1d79a}
+.noteBtns button{border:none;border-radius:1em;background:#fff;box-shadow:0 3px 0 #f1e1c2,inset 0 0 0 2px #f1e1c2;font-size:1.15em}
+.noteBtns button.on{background:var(--accent);color:#fff;box-shadow:0 3px 0 #1f8a69}
+select,#songSel,.bar select,.sideRow select{border-radius:999px!important;border:2px solid var(--line)!important;font-family:var(--fun)}
+
+/* ---------- 상자 ---------- */
+.panel,.scoreSide,.dock,.tunerTop,.meInfo,.poseMsg,.recItem,.ck,.it{border-radius:1.4em;box-shadow:0 4px 0 #f3e4c6,0 6px 16px rgba(160,120,60,.08)}
+.panel h3{color:#2c8f6e;font-size:1.1em}
+.panel h3::before{content:"";display:inline-block;width:.55em;height:.55em;border-radius:50%;background:var(--sun);margin-right:.4em;vertical-align:.1em;box-shadow:0 0 0 3px #fff3c4}
+#sheetWrap{border:3px solid #f1e1c2;border-radius:1.4em;background:#fffdf7}
+.gak{border-color:#9a7b45}
+.cell.cur{background:#fff2a8;box-shadow:inset 0 0 0 3px #ffb648}
+.cell.hit{background:#d9f7e8}
+.cell.miss{background:#ffe1dc}
+.cell.sel{box-shadow:inset 0 0 0 3px var(--accent2)}
+.say{color:#3d3328}
+.heard .ok{color:#1f8a69}
+#countIn{color:var(--accent2);font-family:var(--fun);text-shadow:0 6px 0 #ffe1d2}
+
+/* 소리 점검 */
+.bigNote b{color:#2c8f6e}
+.tStatus{border-radius:999px;background:#fff3d6}
+.tStatus.good{background:var(--mint);color:#1f8a69}
+.tStatus.warn{background:#fff1cc;color:#a06a00}
+.tStatus.bad{background:var(--pink);color:#c94a4a}
+.needle .scale{height:1.2em;background:linear-gradient(90deg,#ffc2b8,#ffe9a8 30%,#bdf0d8 45%,#bdf0d8 55%,#ffe9a8 70%,#ffc2b8)}
+.needle .pin{background:#3d3328;border-radius:9px}
+.meter b{background:linear-gradient(90deg,#8fe0c0,#2fb38a)}
+
+/* 긴 소리 */
+.circle{border:8px solid var(--accent);background:radial-gradient(circle at 50% 35%,#fff,#e6faf2);box-shadow:0 8px 0 #bfe9d8,0 12px 30px rgba(47,179,138,.18)}
+.circle.in{border-color:var(--cur);box-shadow:0 8px 0 #bfe0ff}
+.circle.blow{border-color:var(--accent2);box-shadow:0 8px 0 #ffd2c2}
+.circle.wob{border-color:var(--warn)}
+.bTime{color:#3d3328}
+.badge{font-family:var(--fun);font-weight:400}
+.badge.got{background:var(--sun);color:#8a5a00;box-shadow:0 2px 0 #f0c85a}
+
+/* 자세 코치 */
+.poseStage{border-radius:1.4em;border:4px solid #fff;box-shadow:0 4px 0 #f3e4c6}
+.poseMsg.good{background:var(--mint);color:#1f8a69}
+.poseMsg.warn{background:#fff1cc;color:#a06a00}
+.ck.ok{border-left-color:var(--good)}
+.ck.warn{border-left-color:var(--warn);background:#fffaf0}
+
+/* 내 단짝 */
+.avBox{border:4px solid #fff;box-shadow:0 5px 0 #f3e4c6,0 8px 20px rgba(160,120,60,.1)}
+.avBgPh{background:linear-gradient(180deg,#d4f3e6 0%,#eafaf3 55%,#fff3d6 100%)}
+.meLv{color:#ff8a65}
+.meBarBox{height:1em;background:#fff1cc}
+.meBarBox i{background:linear-gradient(90deg,#ffb648,#ff8a65)}
+.avCats button{border:none;box-shadow:0 3px 0 #f1e1c2,inset 0 0 0 2px #f1e1c2}
+.avCats button.on{background:var(--accent);color:#fff;box-shadow:0 3px 0 #1f8a69}
+.it{border:none}
+.it.on{box-shadow:0 4px 0 #1f8a69,inset 0 0 0 3px var(--accent)}
+
+/* 창·알림 */
+.modal{background:rgba(61,51,40,.35)}
+.modal .box{border-radius:1.6em;background:#fffaf0;box-shadow:0 8px 0 #f1d79a}
+.stars{color:#ffb648;text-shadow:0 4px 0 #ffe1a8}
+#toast{background:#3d3328;border-radius:999px;font-family:var(--fun)}
+.xpPop{background:linear-gradient(180deg,#fff6d6,#ffe9a8);border:none;box-shadow:0 4px 0 #f0c85a;color:#9a6400;border-radius:1.2em;animation:none}
+.xpPop.on{animation:popIn .35s cubic-bezier(.3,1.6,.6,1)}
+@keyframes popIn{0%{transform:scale(.6) translateY(-.4em)}100%{transform:none}}
+.luStar{color:#ff8a65;font-size:2.6em;text-shadow:0 4px 0 #ffe1d2;animation:popIn .5s cubic-bezier(.3,1.6,.6,1)}
+
+/* 첫 화면 */
+.start{background-color:#fff8ec;background-image:radial-gradient(#f6e6c6 2px,transparent 2.2px),radial-gradient(#d9f2e7 2px,transparent 2.2px);background-size:34px 34px;background-position:0 0,17px 17px}
+.startBox{border-radius:2em;box-shadow:0 8px 0 #f1d79a,0 14px 40px rgba(160,120,60,.15);border:4px solid #fff}
+.startLogo{display:flex;justify-content:center}
+.startLogo .mascot{width:6.5em;height:6.5em;animation:hop 2.4s ease-in-out infinite;transform-origin:50% 100%}
+@keyframes hop{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-8px) rotate(3deg)}}
+.startBox h1{font-size:2.6em;color:#2c8f6e;text-shadow:0 4px 0 #d4f3e6}
+.startBox h1 .b{color:#ff8a65;text-shadow:0 4px 0 #ffe1d2}
+.startBox input{border-radius:1em;border:3px solid #f1e1c2;background:#fffdf7;font-family:var(--fun);font-weight:400}
+.startBox input:focus{border-color:var(--accent);background:#fff}
+nav{padding:.6vh 1.4vw .2vh}

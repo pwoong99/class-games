@@ -4,13 +4,14 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>단소 단짝</title>
-<link rel="stylesheet" href="css/style.css?v=2.3">
+<link rel="stylesheet" href="css/style.css?v=2.4">
+<link rel="stylesheet" href="css/theme.css?v=2.4">
 </head>
 <body>
 <div class="start on" id="startScreen">
   <div class="startBox">
-    <div class="startLogo">🎋</div>
-    <h1>단소 단짝</h1>
+    <div class="startLogo"><svg class="mascot" viewBox="0 0 100 120" aria-hidden="true"><path d="M58 14 q16 -12 30 -6 q-10 14 -30 10z" fill="#6fd3a3" stroke="#2f7d5f" stroke-width="3" stroke-linejoin="round"/><rect x="30" y="12" width="40" height="102" rx="20" fill="#9be3c1" stroke="#2f7d5f" stroke-width="4"/><path d="M33 48 h34 M33 88 h34" stroke="#2f7d5f" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M40 13 q10 10 20 0" fill="#fff8ec" stroke="#2f7d5f" stroke-width="3"/><circle cx="42" cy="32" r="3.6" fill="#3d3328"/><circle cx="58" cy="32" r="3.6" fill="#3d3328"/><circle cx="43.2" cy="30.8" r="1.2" fill="#fff"/><circle cx="59.2" cy="30.8" r="1.2" fill="#fff"/><ellipse cx="37" cy="40" rx="4.5" ry="3" fill="#ff9a8a" opacity=".75"/><ellipse cx="63" cy="40" rx="4.5" ry="3" fill="#ff9a8a" opacity=".75"/><path d="M45 39 q5 5 10 0" fill="none" stroke="#3d3328" stroke-width="2.6" stroke-linecap="round"/><circle cx="50" cy="62" r="4.5" fill="#2f7d5f"/><circle cx="50" cy="76" r="4.5" fill="#2f7d5f"/><circle cx="50" cy="100" r="4.5" fill="#2f7d5f"/><path d="M30 70 q-12 -2 -14 -12 M70 70 q12 -2 14 -12" fill="none" stroke="#2f7d5f" stroke-width="4" stroke-linecap="round"/></svg></div>
+    <h1>단소 <span class="b">단짝</span></h1>
     <p class="startSub">진짜 단소를 불면, 태블릿이 듣고 함께 연습해 줘요</p>
     <label>이름<input id="loginName" maxlength="12" autocomplete="off" placeholder="예: 홍길동"></label>
     <label>비밀번호 <span class="hint">(숫자 4자리)</span><input id="loginPin" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" placeholder="••••"></label>
@@ -22,7 +23,7 @@
   <div class="startFoot">만든이: 푸르이든 · <span id="startVer"></span></div>
 </div>
 <header id="top">
-  <div class="brand">🎋 단소 단짝</div>
+  <div class="brand"><svg class="mascot" viewBox="0 0 100 120" aria-hidden="true"><path d="M58 14 q16 -12 30 -6 q-10 14 -30 10z" fill="#6fd3a3" stroke="#2f7d5f" stroke-width="3" stroke-linejoin="round"/><rect x="30" y="12" width="40" height="102" rx="20" fill="#9be3c1" stroke="#2f7d5f" stroke-width="4"/><path d="M33 48 h34 M33 88 h34" stroke="#2f7d5f" stroke-width="3" stroke-linecap="round" opacity=".55"/><path d="M40 13 q10 10 20 0" fill="#fff8ec" stroke="#2f7d5f" stroke-width="3"/><circle cx="42" cy="32" r="3.6" fill="#3d3328"/><circle cx="58" cy="32" r="3.6" fill="#3d3328"/><circle cx="43.2" cy="30.8" r="1.2" fill="#fff"/><circle cx="59.2" cy="30.8" r="1.2" fill="#fff"/><ellipse cx="37" cy="40" rx="4.5" ry="3" fill="#ff9a8a" opacity=".75"/><ellipse cx="63" cy="40" rx="4.5" ry="3" fill="#ff9a8a" opacity=".75"/><path d="M45 39 q5 5 10 0" fill="none" stroke="#3d3328" stroke-width="2.6" stroke-linecap="round"/><circle cx="50" cy="62" r="4.5" fill="#2f7d5f"/><circle cx="50" cy="76" r="4.5" fill="#2f7d5f"/><circle cx="50" cy="100" r="4.5" fill="#2f7d5f"/><path d="M30 70 q-12 -2 -14 -12 M70 70 q12 -2 14 -12" fill="none" stroke="#2f7d5f" stroke-width="4" stroke-linecap="round"/></svg>단소 단짝</div>
   <div class="topRight">
     <button class="lvChip" id="lvChip"></button>
     <button class="micBtn" id="micBtn"><span class="dot"></span><span id="micLabel">마이크 켜기</span><i class="lvl"><b id="micLvl"></b></i></button>
@@ -221,6 +222,7 @@
     <h3>다른 학생으로 바꾸기</h3>
     <div class="row"><button class="btn ghost" id="logoutBtn2">나가기 (첫 화면으로)</button></div>
     <p class="hint">점수와 꾸미기는 각자 계정에 저장돼요. 태블릿을 다른 학생에게 넘길 때 나가기를 눌러요.</p>
+    <p class="hint" style="margin-top:.6em">선생님: <a href="admin.html" target="_blank">학생 관리 페이지 열기</a></p>
   </div>
   <div class="btns"><button class="btn main" id="setClose">닫기</button></div>
 </div></div>
@@ -251,9 +253,9 @@
 </div></div>
 <div class="xpPop" id="xpPop"></div>
 <div id="toast"></div>
-<footer class="credit" id="credit"><span>만든이: 푸르이든</span><button class="ver" id="verBtn">v2.3</button></footer>
+<footer class="credit" id="credit"><span>만든이: 푸르이든</span><button class="ver" id="verBtn">v2.4</button></footer>
 
-<script type="module" src="js/main.js?v=2.3"></script>
+<script type="module" src="js/main.js?v=2.4"></script>
 <script type="module">
   import { visitCounter } from '../shared/counter.js?v=2';
   visitCounter('danso', document.getElementById('credit'), 'corner');
