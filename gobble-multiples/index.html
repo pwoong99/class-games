@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>배수 꿀꺽 대결</title>
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;700;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../shared/base.css?v=1.03">
+<style>
+  :root{--accent:#ffd43b;--accent-ink:#4a3200;--ink:#3d5bd9}
+  body{background:linear-gradient(160deg,#4f6fd8 0%,#6a5bd0 55%,#8a5cc8 100%)}
+  .title{font-size:64px}
+  /* 게임판 */
+  .stage{display:flex;align-items:center;justify-content:center;gap:16px;padding:2px 12px 12px}
+  .side{width:226px;align-self:stretch;background:rgba(255,255,255,.95);color:#22264a;border-radius:24px;padding:12px;display:flex;flex-direction:column;align-items:center;border:4px solid transparent;transition:.25s}
+  .side.turn{box-shadow:0 0 0 5px var(--accent),0 10px 28px rgba(0,0,0,.25)}
+  .side .sn{display:flex;align-items:center;gap:8px;font-weight:900;font-size:19px;width:100%}
+  .side .sn .dot{width:20px;height:20px;border-radius:50%}
+  .side .sn .ok{margin-left:auto;font-size:13px;font-weight:700;color:#6b7099}
+  .reserve{flex:1;display:flex;flex-direction:column;justify-content:center;gap:10px;width:100%;margin:8px 0}
+  .rrow{display:flex;justify-content:center;align-items:flex-end;gap:8px;min-height:60px}
+  .rp{background:none;padding:4px;border-radius:16px;border:3px solid transparent;display:flex;align-items:flex-end;justify-content:center}
+  .rp.can{cursor:pointer}
+  .rp.sel{border-color:var(--accent);background:#fff8d6}
+  .rp.gone{opacity:.15}
+  .rp svg{display:block}
+  .quizbtn{width:100%;font-family:'Jua';font-size:22px;padding:12px 6px;border-radius:16px;background:var(--accent);color:var(--accent-ink);box-shadow:0 4px 0 #d9a800;animation:pulse 1.2s infinite}
+  @keyframes pulse{50%{transform:scale(1.04)}}
+  .side .state{font-size:15px;font-weight:700;color:#5c6080;text-align:center;line-height:1.45;min-height:44px;display:flex;align-items:center}
+  .boardwrap{position:relative;flex-shrink:0;background:#f6f4f1;border-radius:28px;box-shadow:0 12px 30px rgba(0,0,0,.25),inset 0 0 0 6px rgba(255,255,255,.7);
+    background-image:linear-gradient(115deg,rgba(0,0,0,.025) 20%,transparent 20.5%,transparent 60%,rgba(0,0,0,.02) 60.5%)}
+  .grid{position:absolute;inset:22px;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+  .bar{position:absolute;border-radius:8px;box-shadow:0 4px 0 rgba(0,0,0,.15)}
+  .cell{position:relative;display:flex;align-items:flex-end;justify-content:center;padding-bottom:8%;border-radius:22px;transition:background .2s}
+  .cell.target{background:rgba(255,212,59,.35);cursor:pointer;animation:glow 1s infinite}
+  @keyframes glow{50%{background:rgba(255,212,59,.6)}}
+  .cell.mine{cursor:pointer}
+  .cell.sel{background:rgba(61,91,217,.15)}
+  .cell.win{background:rgba(47,174,96,.3)}
+  .cell svg{display:block;filter:drop-shadow(0 6px 4px rgba(0,0,0,.2))}
+  .cell svg.pop{animation:pop .4s}
+  @keyframes pop{0%{transform:scale(.4) translateY(-30px)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+  .cell .under{position:absolute;top:6px;right:8px;font-size:12px;font-weight:900;color:#8a8fb0;background:#fff;border-radius:999px;padding:1px 7px;display:none}
+  .peek .cell .under{display:block}
+  /* 문제 창 */
+  .qbox{width:720px;max-width:96vw;text-align:center}
+  .qtag{display:inline-block;font-family:'Jua';font-size:20px;padding:4px 16px;border-radius:999px;color:#fff}
+  .qtext{font-size:27px;font-weight:900;line-height:1.5;margin:18px 0 20px;word-break:keep-all}
+  .qtext em{font-style:normal;color:#3d5bd9}
+  .opts4{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  .opts4 button{font-family:'Jua';font-size:36px;padding:16px 8px;border-radius:20px;background:#eef1ff;color:#22264a;box-shadow:0 5px 0 #cdd3f2;border:3px solid transparent}
+  .opts4 button:active{transform:translateY(3px);box-shadow:0 2px 0 #cdd3f2}
+  .opts4 button.right{background:#d3f9d8;border-color:#2fae60}
+  .opts4 button.wrong{background:#ffe3e3;border-color:#e5484d}
+  .opts4.done button{pointer-events:none}
+  .qres{margin-top:18px;display:none}
+  .qres.on{display:block}
+  .qres .big{font-family:'Jua';font-size:40px}
+  .qres .exp{margin-top:8px;background:#f6f7ff;border-radius:16px;padding:10px 16px;font-size:19px;line-height:1.7}
+  .qres .btnrow{justify-content:center;margin-top:14px}
+</style>
+</head>
+<body>
+<canvas class="stars" id="stars"></canvas>
+
+<section class="screen on" id="start">
+  <a class="homelink" href="../">← 수업 게임 모음</a>
+  <div class="title">배수 <b>꿀꺽</b> 대결</div>
+  <div class="subtitle">배수 문제를 맞히면 말을 움직일 수 있어요 · 큰 말은 작은 말을 꿀꺽!</div>
+  <div class="players">
+    <div class="card pbox"><h3>첫 번째 친구</h3><input id="n0" maxlength="8" placeholder="이름" value="친구 1"><div class="chips" id="c0"></div></div>
+    <div class="card pbox"><h3>두 번째 친구</h3><input id="n1" maxlength="8" placeholder="이름" value="친구 2"><div class="chips" id="c1"></div></div>
+  </div>
+  <div class="opts" style="width:1000px;max-width:96vw">
+    <div class="card"><h4>배수 문제</h4><div class="seg" id="levelSeg"><button data-v="1" class="sel">쉬움</button><button data-v="2">보통</button><button data-v="3">어려움</button></div></div>
+    <div class="card"><h4>문제를 틀리면</h4><div class="seg" id="wrongSeg"><button data-v="pass" class="sel">차례가 넘어가요</button><button data-v="retry">한 번 더 도전</button></div></div>
+    <div class="card"><h4>덮인 말</h4><div class="seg" id="peekSeg"><button data-v="0" class="sel">숨기기</button><button data-v="1">개수 보이기</button></div></div>
+  </div>
+  <div class="btnrow">
+    <button class="btn ghost" onclick="openM('rulesModal')">놀이 방법</button>
+    <button class="btn" onclick="startGame()">게임 시작</button>
+  </div>
+  <button class="credit" onclick="openLog()">만든이 푸르이든 · <span class="ver"></span></button>
+</section>
+
+<section class="screen" id="game">
+  <div class="stage" id="stage">
+    <div class="side" id="s0"></div>
+    <div class="boardwrap" id="boardwrap"></div>
+    <div class="side" id="s1"></div>
+  </div>
+</section>
+
+<div class="modal" id="qModal">
+  <div class="mbox qbox" id="qBox">
+    <span class="qtag" id="qWho"></span>
+    <div class="qtext" id="qText"></div>
+    <div class="opts4" id="qOpts"></div>
+    <div class="qres" id="qRes"></div>
+  </div>
+</div>
+
+<div class="modal" id="rulesModal" onclick="if(event.target===this)closeM('rulesModal')">
+  <div class="mbox rules">
+    <button class="close-x" onclick="closeM('rulesModal')">×</button>
+    <h2>놀이 방법</h2>
+    <ol>
+      <li>게임을 시작하면 먼저 할 사람이 무작위로 정해져요. 한 사람에 작은 말·중간 말·큰 말이 2개씩, 모두 6개 있어요.</li>
+      <li>내 차례가 되면 먼저 <b>배수 문제</b>를 풀어요. 맞혀야 말을 움직일 수 있어요. 틀리면 차례가 짝에게 넘어가요.</li>
+      <li>맞혔으면 둘 중 하나를 해요. ① 아직 놓지 않은 말을 판에 놓기 ② 판 위에 있는 내 말(맨 위에 보이는 말)을 다른 칸으로 옮기기</li>
+      <li>빈칸에 놓아도 되고, <b>더 작은 말</b>(내 말이든 친구 말이든) 위에 덮어 꿀꺽 먹어도 돼요. 같은 크기나 더 큰 말은 덮을 수 없어요.</li>
+      <li>먼저 가로·세로·대각선으로 내 말 3개를 한 줄로 보이게 놓은 사람이 이겨요. (맨 위에 보이는 말만 세요)</li>
+      <li>조심! 내 말을 옮기다가 그 밑에 숨어 있던 친구의 말이 드러나서 친구의 줄이 완성되면, 친구가 이겨요.</li>
+    </ol>
+    <p class="note">배수: 어떤 수를 1배, 2배, 3배, … 한 수. 예) 4의 배수는 4, 8, 12, 16, …<br>공배수: 두 수의 공통인 배수 · 최소공배수: 공배수 중 가장 작은 수</p>
+  </div>
+</div>
+
+<script src="../shared/base.js?v=1.03"></script>
+<script>
+/* =========================================================
+   배수 꿀꺽 대결 — 크기가 다른 말로 덮는 3×3 놀이 + 배수 문제 (만든이 푸르이든)
+   ========================================================= */
+const VERSION = 'v1.0';
+const CHANGELOG = [['v1.0', '2026-12-23', '첫 공개: 3×3 판, 크기 3가지 말 2개씩, 덮기·옮기기, 배수 문제를 맞혀야 움직이기, 난이도 3단계']];
+const SIZES = [3, 2, 1];                       // 큰 말 3, 중간 말 2, 작은 말 1
+const SIZE_NAME = { 1: '작은 말', 2: '중간 말', 3: '큰 말' };
+const SCALE = { 1: 0.48, 2: 0.7, 3: 0.92 };   // 칸 크기에 대한 말 높이 비율
+const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+
+const B = { level: 1, wrong: 'pass', peek: false, cells: [], reserve: [], phase: 'wait', sel: null, correct: [0, 0], retried: false, winLine: null, popIdx: -1, boardPx: 560 };
+G.players[0].color = 1; G.players[1].color = 3;   // 기본 색: 파랑·주황
+
+/* ---------- 말 그림 ---------- */
+function shade(hex, amt) {
+  const n = parseInt(hex.slice(1), 16);
+  let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
+  const f = (c) => Math.round(amt < 0 ? c * (1 + amt) : c + (255 - c) * amt);
+  return '#' + [f(r), f(g), f(b)].map((c) => c.toString(16).padStart(2, '0')).join('');
+}
+function pieceSVG(p, size, px, cls = '') {
+  const c = pcolor(p), d = shade(c, -0.28), hair = shade(pcolor(1 - p), 0.15), w = px * 100 / 130;
+  return `<svg class="${cls}" width="${w}" height="${px}" viewBox="0 0 100 130">
+    <path d="M12 124 L12 58 A38 38 0 0 1 88 58 L88 124 Q50 131 12 124 Z" fill="${c}"/>
+    <path d="M70 26 A38 38 0 0 1 88 58 L88 124 Q80 126 72 127 L72 60 Q72 40 70 26Z" fill="${d}" opacity=".35"/>
+    <ellipse cx="30" cy="50" rx="7" ry="14" fill="#fff" opacity=".35"/>
+    <path d="M50 21 C 40 4, 58 -2, 60 8 C 66 0, 74 10, 62 16 C 58 19, 53 21, 50 21Z" fill="${hair}"/>
+    <ellipse cx="38" cy="58" rx="10" ry="11" fill="#fff" stroke="#1d1f33" stroke-width="2"/>
+    <ellipse cx="61" cy="56" rx="11" ry="12" fill="#fff" stroke="#1d1f33" stroke-width="2"/>
+    <circle cx="41" cy="60" r="4.2" fill="#1d1f33"/><circle cx="58" cy="58" r="4.6" fill="#1d1f33"/>
+    <path d="M27 76 Q50 112 75 74 Q52 86 27 76Z" fill="#1d1f33"/>
+    <rect x="46" y="80" width="8" height="8" rx="1.5" fill="#fff"/>
+    <circle cx="24" cy="76" r="5" fill="#ff8fa3" opacity=".5"/><circle cx="78" cy="74" r="5" fill="#ff8fa3" opacity=".5"/>
+  </svg>`;
+}
+
+/* ---------- 판 상태 ---------- */
+const topOf = (i) => { const s = B.cells[i]; return s.length ? s[s.length - 1] : null; };
+function newGame() {
+  B.cells = Array.from({ length: 9 }, () => []);
+  B.reserve = [{ 1: 2, 2: 2, 3: 2 }, { 1: 2, 2: 2, 3: 2 }];
+  B.phase = 'wait'; B.sel = null; B.correct = [0, 0]; B.winLine = null; B.popIdx = -1;
+  layout(); render();
+}
+function lineOf(p) { return LINES.find((L) => L.every((i) => topOf(i) && topOf(i).p === p)) || null; }
+function selSize() {
+  if (!B.sel) return 0;
+  return B.sel.from === 'res' ? B.sel.size : topOf(B.sel.idx).s;
+}
+function canPlace(size, i, fromIdx) { if (i === fromIdx) return false; const t = topOf(i); return !t || t.s < size; }
+function hasAnyMove(p) {
+  for (const s of SIZES) if (B.reserve[p][s] > 0) for (let i = 0; i < 9; i++) if (canPlace(s, i, -1)) return true;
+  for (let j = 0; j < 9; j++) { const t = topOf(j); if (t && t.p === p) for (let i = 0; i < 9; i++) if (canPlace(t.s, i, j)) return true; }
+  return false;
+}
+
+/* ---------- 그리기 ---------- */
+function layout() {
+  const st = $('stage');
+  const avH = st.clientHeight - 16, avW = st.clientWidth - 2 * 226 - 60;
+  B.boardPx = Math.max(300, Math.min(avH, avW, 640));
+  $('boardwrap').style.width = $('boardwrap').style.height = B.boardPx + 'px';
+}
+function render() {
+  const p = G.turn, moving = B.phase === 'move';
+  // 양쪽 말 상자
+  [0, 1].forEach((q) => {
+    const el = $('s' + q), mine = q === p && !G.over;
+    el.classList.toggle('turn', mine);
+    el.style.borderColor = pcolor(q);
+    const unit = Math.min(78, B.boardPx / 7.4);
+    const rows = SIZES.map((s) => {
+      const items = [0, 1].map((k) => {
+        const have = k < B.reserve[q][s];
+        const can = mine && moving && have;
+        const sel = can && B.sel && B.sel.from === 'res' && B.sel.size === s && k === 0;
+        return `<button class="rp ${have ? '' : 'gone'} ${can ? 'can' : ''} ${sel ? 'sel' : ''}" ${can && k === 0 ? `data-res="${s}"` : can ? `data-res="${s}"` : ''}>${pieceSVG(q, s, unit * (0.55 + s * 0.3))}</button>`;
+      }).join('');
+      return `<div class="rrow">${items}</div>`;
+    }).join('');
+    let bottom = '';
+    if (mine && B.phase === 'quiz') bottom = `<button class="quizbtn" id="quizBtn">문제 풀고 움직이기</button>`;
+    else if (mine && moving) bottom = `<div class="state">${B.sel ? '노란 칸을 눌러 놓아요' : '놓을 말이나 옮길<br>내 말을 골라요'}</div>`;
+    else bottom = `<div class="state">${G.over ? '' : mine ? '' : '친구 차례예요'}</div>`;
+    el.innerHTML = `<div class="sn"><span class="dot" style="background:${pcolor(q)}"></span>${esc(pname(q))}<span class="ok">정답 ${B.correct[q]}</span></div>
+      <div class="reserve">${rows}</div>${bottom}`;
+  });
+  // 판
+  const bp = B.boardPx, inset = 22, cell = (bp - inset * 2) / 3, bw = Math.max(12, bp * 0.028);
+  const bars = [1, 2].map((k) => `<div class="bar" style="left:${inset - 6}px;right:${inset - 6}px;top:${inset + cell * k - bw / 2}px;height:${bw}px;background:${pcolor(0)}"></div>`).join('') +
+    [1, 2].map((k) => `<div class="bar" style="top:${inset - 6}px;bottom:${inset - 6}px;left:${inset + cell * k - bw / 2}px;width:${bw}px;background:${pcolor(1)}"></div>`).join('');
+  const size = selSize(), fromIdx = B.sel && B.sel.from === 'cell' ? B.sel.idx : -1;
+  const cells = B.cells.map((stack, i) => {
+    const t = topOf(i);
+    const target = moving && B.sel && canPlace(size, i, fromIdx);
+    const mine = moving && t && t.p === p;
+    const cls = ['cell', target ? 'target' : '', mine && !target ? 'mine' : '', fromIdx === i ? 'sel' : '', B.winLine && B.winLine.includes(i) ? 'win' : ''].join(' ');
+    const svg = t ? pieceSVG(t.p, t.s, cell * SCALE[t.s], i === B.popIdx ? 'pop' : '') : '';
+    return `<div class="${cls}" data-i="${i}">${svg}${stack.length > 1 ? `<span class="under">밑에 ${stack.length - 1}</span>` : ''}</div>`;
+  }).join('');
+  $('boardwrap').innerHTML = bars + `<div class="grid ${B.peek ? 'peek' : ''}" id="grid">${cells}</div>`;
+  B.popIdx = -1;
+  renderCards();
+  const qb = $('quizBtn'); if (qb) qb.onclick = openQuiz;
+}
+
+/* ---------- 차례 ---------- */
+function startTurn() {
+  if (G.over) return;
+  B.sel = null; B.retried = false; B.phase = 'quiz'; render();
+}
+function endTurn(msg) {
+  B.phase = 'wait'; B.sel = null; render();
+  setTimeout(() => { if (G.over) return; nextTurn(msg || '문제를 풀고 움직여요'); startTurn(); }, 500);
+}
+
+/* ---------- 고르기·놓기 ---------- */
+$('stage').addEventListener('click', (e) => {
+  if (G.over || G.busy) return;
+  const p = G.turn;
+  const res = e.target.closest('[data-res]');
+  const cellEl = e.target.closest('.cell');
+  if (B.phase === 'quiz' && (res || cellEl)) { toast('먼저 문제를 풀어요', '맞히면 움직일 수 있어요', 1100); return; }
+  if (B.phase !== 'move') return;
+  if (res) {
+    const s = +res.dataset.res;
+    if (res.closest('.side').id !== 's' + p) return;
+    B.sel = B.sel && B.sel.from === 'res' && B.sel.size === s ? null : { from: 'res', size: s };
+    sfx.tap(); render(); return;
+  }
+  if (!cellEl) return;
+  const i = +cellEl.dataset.i, t = topOf(i);
+  if (B.sel && canPlace(selSize(), i, B.sel.from === 'cell' ? B.sel.idx : -1)) { doMove(i); return; }
+  if (t && t.p === p) {   // 옮길 내 말 고르기
+    if (!B.cells.some((_, j) => canPlace(t.s, j, i))) { toast('이 말은 옮길 칸이 없어요', '', 1000); return; }
+    B.sel = B.sel && B.sel.from === 'cell' && B.sel.idx === i ? null : { from: 'cell', idx: i };
+    sfx.tap(); render(); return;
+  }
+  if (t && B.sel) { toast('같은 크기나 더 큰 말은 덮을 수 없어요', '', 1200); return; }
+});
+function doMove(i) {
+  const p = G.turn;
+  let piece;
+  if (B.sel.from === 'res') { piece = { p, s: B.sel.size }; B.reserve[p][B.sel.size]--; }
+  else piece = B.cells[B.sel.idx].pop();
+  const eaten = topOf(i);
+  B.cells[i].push(piece);
+  B.popIdx = i; B.sel = null;
+  sfx.step(); if (eaten) setTimeout(() => beep(180, 0.15, 'square', 0.08), 120);
+  // 이겼는지: 상대 줄이 드러났으면 상대가 이김
+  const opp = 1 - p, oppLine = lineOf(opp), myLine = lineOf(p);
+  if (oppLine || myLine) {
+    const w = oppLine ? opp : p;
+    B.winLine = oppLine || myLine; B.phase = 'over'; render();
+    G.players[w].score = B.correct[w];
+    endGame(`${pname(w)} 승리!`, oppLine ? `${pname(p)}의 말 밑에 숨어 있던 말이 드러나서 줄이 완성됐어요.` : '내 말 3개를 한 줄로 놓았어요.');
+    return;
+  }
+  render();
+  if (eaten) toast('꿀꺽!', `${SIZE_NAME[piece.s]}이 ${SIZE_NAME[eaten.s]}을 덮었어요`, 1000);
+  endTurn();
+}
+
+/* ---------- 배수 문제 ---------- */
+const gcd = (a, b) => (b ? gcd(b, a % b) : a);
+const lcm = (a, b) => a / gcd(a, b) * b;
+function fill(ans, gen, n = 3) {   // 정답 + 겹치지 않는 오답 n개, 섞어서
+  const set = new Set([ans]); let guard = 0;
+  while (set.size < n + 1 && guard++ < 200) { const v = gen(); if (v > 0) set.add(v); }
+  return shuffle([...set]);
+}
+function quizPickMultiple() {
+  const n = rand(2, 9), ans = n * rand(Math.ceil(10 / n), Math.floor(99 / n));
+  const opts = fill(ans, () => { const v = rand(10, 99); return v % n ? v : 0; });
+  return { q: `다음 중 <em>${n}의 배수</em>는 어느 것일까요?`, opts, ans, exp: `${ans} = ${n} × ${ans / n} 이므로 ${n}의 배수예요.` };
+}
+function quizPickNon() {
+  const n = rand(2, 9);
+  let ans; do { ans = rand(10, 99); } while (ans % n === 0);
+  const opts = fill(ans, () => n * rand(Math.ceil(10 / n), Math.floor(99 / n)));
+  return { q: `다음 중 <em>${n}의 배수가 아닌</em> 수는 어느 것일까요?`, opts, ans, exp: `${ans} ÷ ${n} = ${Math.floor(ans / n)} … ${ans % n} → 나누어떨어지지 않으니 ${n}의 배수가 아니에요.` };
+}
+function quizKth() {
+  const n = rand(3, 12), k = rand(3, 9), ans = n * k;
+  const opts = fill(ans, () => pick([n * (k - 1), n * (k + 1), n + k, ans + 1, ans - 1, n * (k + 2)]));
+  return { q: `${n}의 배수를 가장 작은 수부터 차례로 쓸 때, <em>${k}번째</em> 수는 무엇일까요?`, opts, ans, exp: `${Array.from({ length: Math.min(k, 5) }, (_, i) => n * (i + 1)).join(', ')}${k > 5 ? ', …' : ''} → ${n} × ${k} = ${ans}` };
+}
+function pair() { let a, b; do { a = rand(2, 12); b = rand(2, 12); } while (a === b || lcm(a, b) > 72 || lcm(a, b) === Math.max(a, b) && Math.random() < 0.6); return [Math.min(a, b), Math.max(a, b)]; }
+function quizCommon() {
+  const [a, b] = pair(), l = lcm(a, b), ans = l * rand(1, Math.max(1, Math.floor(100 / l)));
+  const opts = fill(ans, () => { const v = pick([a, b]) * rand(2, 12); return v % a === 0 && v % b === 0 ? 0 : v; });
+  return { q: `다음 중 <em>${a}와(과) ${b}의 공배수</em>는 어느 것일까요?`.replace('와(과)', josa(a, '과', '와')), opts, ans, exp: `${ans}${josa(ans, '은', '는')} ${a}${ro(a)}도 ${b}${ro(b)}도 나누어떨어져요. ${a}와(과) ${b}의 공배수는 최소공배수 ${l}의 배수예요.`.replace('와(과)', josa(a, '과', '와')) };
+}
+function quizLcm() {
+  const [a, b] = pair(), ans = lcm(a, b);
+  const opts = fill(ans, () => pick([a * b, ans * 2, a + b, ans + b, ans - a, gcd(a, b) * b]));
+  const mb = Array.from({ length: ans / b }, (_, i) => b * (i + 1)).join(', ');
+  return { q: `<em>${a}와(과) ${b}의 최소공배수</em>는 무엇일까요?`.replace('와(과)', josa(a, '과', '와')), opts, ans, exp: `${b}의 배수: ${mb} → 이 중 처음으로 ${a}의 배수가 되는 수는 ${ans}` };
+}
+function quizCount() {
+  const N = pick([50, 60, 80, 100]), n = rand(3, 13), ans = Math.floor(N / n);
+  const opts = fill(ans, () => ans + pick([-2, -1, 1, 2, 3]));
+  return { q: `1부터 ${N}까지의 수 중에서 <em>${n}의 배수</em>는 모두 몇 개일까요?`, opts, ans, exp: `${N} ÷ ${n} = ${ans} … ${N % n} → ${n} × 1부터 ${n} × ${ans}(=${n * ans})까지 ${ans}개` };
+}
+function quizDigit() {
+  const n = pick([3, 9]);
+  let ans; do { ans = rand(100, 999); } while (ans % n);
+  const opts = fill(ans, () => { const v = rand(100, 999); return v % n ? v : 0; });
+  const ds = String(ans).split('');
+  return { q: `다음 중 <em>${n}의 배수</em>는 어느 것일까요?`, opts, ans, exp: `각 자리 수의 합 ${ds.join(' + ')} = ${ds.reduce((s, d) => s + +d, 0)} 이 ${n}의 배수이면 ${n}의 배수예요. (${ans} = ${n} × ${ans / n})` };
+}
+function makeQuiz() {
+  const pool = [quizPickMultiple, quizPickNon, quizKth];
+  if (B.level >= 2) pool.push(quizCommon, quizLcm, quizCommon);
+  if (B.level >= 3) pool.push(quizCount, quizDigit, quizLcm);
+  return pick(pool)();
+}
+let Q = null;
+function openQuiz() {
+  if (B.phase !== 'quiz') return;
+  Q = makeQuiz();
+  $('qWho').textContent = `${pname(G.turn)}의 문제`; $('qWho').style.background = pcolor(G.turn);
+  $('qText').innerHTML = Q.q;
+  $('qOpts').className = 'opts4';
+  $('qOpts').innerHTML = Q.opts.map((v) => `<button data-v="${v}">${v}</button>`).join('');
+  $('qRes').className = 'qres';
+  openM('qModal');
+}
+$('qOpts').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-v]'); if (!b || $('qOpts').classList.contains('done')) return;
+  const v = +b.dataset.v, ok = v === Q.ans, p = G.turn;
+  $('qOpts').classList.add('done');
+  b.classList.add(ok ? 'right' : 'wrong');
+  if (!ok) $('qOpts').querySelector(`[data-v="${Q.ans}"]`).classList.add('right');
+  const r = $('qRes');
+  if (ok) {
+    sfx.good(); B.correct[p]++;
+    const can = hasAnyMove(p);
+    r.innerHTML = `<div class="big" style="color:#2fae60">정답!</div><div class="exp">${Q.exp}</div>
+      <div class="btnrow"><button class="btn" id="qGo">${can ? '말 움직이기' : '움직일 수 있는 말이 없어요'}</button></div>`;
+    r.classList.add('on');
+    $('qGo').onclick = () => { closeM('qModal'); if (can) { B.phase = 'move'; render(); } else endTurn(); };
+  } else {
+    sfx.bad();
+    const retry = B.wrong === 'retry' && !B.retried;
+    r.innerHTML = `<div class="big" style="color:#e5484d">아쉬워요!</div><div class="exp">${Q.exp}</div>
+      <div class="btnrow"><button class="btn" id="qGo">${retry ? '한 번 더 도전' : '짝에게 넘기기'}</button></div>`;
+    r.classList.add('on');
+    $('qGo').onclick = () => { closeM('qModal'); if (retry) { B.retried = true; setTimeout(openQuiz, 200); } else endTurn(); };
+  }
+  renderCards();
+});
+
+Base.init({
+  title: '배수 꿀꺽 대결', version: VERSION, changelog: CHANGELOG, starAlpha: 0.25,
+  startHint: '문제를 맞히면 말을 움직여요',
+  scoreText: (i) => `${B.correct[i]}<small>정답</small>`, endScoreText: (i) => B.correct[i], endUnit: '문제 맞힘',
+  onNewGame: () => newGame(),
+  onReady: () => startTurn(),
+  onShow: (id) => { if (id === 'game') { layout(); render(); } },
+  onResize: () => { if ($('game').classList.contains('on')) { layout(); render(); } },
+  onAbort: () => closeM('qModal')
+});
+buildChips();
+segInit('levelSeg', (v) => (B.level = +v));
+segInit('wrongSeg', (v) => (B.wrong = v));
+segInit('peekSeg', (v) => (B.peek = v === '1'));
+</script>
+<script type="module">
+  import { visitCounter } from '../shared/counter.js?v=2';
+  visitCounter('gobble-multiples', document.getElementById('start'), 'corner');
+</script>
+</body>
+</html>
